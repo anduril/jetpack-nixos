@@ -1,0 +1,10 @@
+<!-- NVIDIA Jetson Linux Developer Guide r39.2, Secure Boot, Fuse Configuration File: "Example Jetson Thor Fuse Configuration File to Program an ECDSA P-521 Key + SBK Key". Demonstration values from the documentation. -->
+<genericfuse MagicId="0x45535546" version="1.0.0">
+    <fuse name="PublicKeyHash" size="64" value="0x9f0ebf0aec1e2bb30c0838096a6d9de5fb86b1277f182acf135b081e345970167a88612b916128984564086129900066255a881948ab83bebf78c7d627f8fe84"/>
+    <fuse name="OptInEnable" size="4" value="0x00000001"/>
+    <fuse name="PscSecureBootKey" size="32" value="0x123456789abcdef0fedcba987654321000112233445566778899aabbccddeeff"/>
+    <fuse name="OespSecureBootKey" size="32" value="0x123456789abcdef0fedcba987654321000112233445566778899aabbccddeeff"/>
+    <fuse name="SbSecureBootKey" size="32" value="0x123456789abcdef0fedcba987654321000112233445566778899aabbccddeeff"/>
+    <fuse name="BootSecurityInfo" size="4" value="0x208"/>
+    <fuse name="SecurityMode" size="4" value="0x1"/>
+</genericfuse>

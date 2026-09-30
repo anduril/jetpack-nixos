@@ -1,0 +1,8 @@
+<!-- NVIDIA Jetson Linux Developer Guide r36.5, Secure Boot: "Example Orin Fuse Configuration File to Program an ECDSA P-521 Key + SBK Key + OemK1 Key". Demonstration values from the documentation. -->
+<genericfuse MagicId="0x45535546" version="1.0.0">
+    <fuse name="PublicKeyHash" size="64" value="0x9f0ebf0aec1e2bb30c0838096a6d9de5fb86b1277f182acf135b081e345970167a88612b916128984564086129900066255a881948ab83bebf78c7d627f8fe84"/>
+    <fuse name="SecureBootKey" size="32" value="0x123456789abcdef0fedcba987654321000112233445566778899aabbccddeeff"/>
+    <fuse name="OemK1" size="32" value="0xf3bedbff9cea44c05b08124e8242a71ec1871d55ef4841eb4e59a56b5f88fb2b"/>
+    <fuse name="BootSecurityInfo" size="4" value="0x20b"/>
+    <fuse name="SecurityMode" size="4" value="0x1"/>
+</genericfuse>

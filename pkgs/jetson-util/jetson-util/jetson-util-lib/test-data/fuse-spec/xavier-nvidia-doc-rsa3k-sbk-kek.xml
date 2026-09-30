@@ -1,0 +1,9 @@
+<!-- NVIDIA Jetson Linux Developer Guide r35.6.4, Secure Boot: the Xavier example for an RSA-3K key + SBK + KEK. Demonstration values from the documentation. -->
+<genericfuse MagicId="0x45535546" version="1.0.0">
+    <fuse name="PublicKeyHash" size="32" value="0x999585e628c285a5dfdd2bd201fa878d8e62e6c4eb842d81d1a026b22cd6e8f0"/>
+    <fuse name="Kek0" size="16" value="0x112233445566778899AABBCCDDEEFF00"/>
+    <fuse name="Kek1" size="16" value="0x123456789ABCDEF0FEDCBA9876543210"/>
+    <fuse name="SecureBootKey" size="16" value="0x123456789ABCDEF0FEDCBA9876543210"/>
+    <fuse name="BootSecurityInfo" size="4" value="0x06"/>
+    <fuse name="SecurityMode" size="4" value="0x1"/>
+</genericfuse>
