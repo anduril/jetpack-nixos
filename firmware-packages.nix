@@ -66,6 +66,7 @@ let
       })
       {
         nvidia-jetpack = cfg.flasherFirmwarePkgs;
+        inherit (cfg.flasherPkgs.nvidia-jetpack) jetson-util-unwrapped;
       };
 
   # Defined both here and in `pkgs.nvidia-jetpack` on purpose: the unconfigured

@@ -1,0 +1,17 @@
+[package]
+name = "jetson-util"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "jetson-util"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+jetson-util-lib = { path = "../jetson-util-lib" }
+log.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

@@ -29,6 +29,9 @@ in
 (''
   set -euo pipefail
 
+  ORIG_CWD="$(pwd)"
+  export ORIG_CWD
+
   if [[ -z ''${WORKDIR-} ]]; then
     WORKDIR=$(mktemp -d)
     function on_exit() {

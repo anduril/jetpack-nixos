@@ -12,23 +12,18 @@ let
     if builtins.length cfg.firmware.variants != 1
     then throw "mkFlashCmdScript requires exactly one Jetson variant set in hardware.nvidia-jetson.firmware.variants"
     else builtins.elemAt cfg.firmware.variants 0;
+  boardSpec = pkgs.nvidia-jetpack.mkBoardSpec {
+    firmwareVariant = variant;
+  };
 in
 runCommand "flash-tools-flashcmd"
 {
   # Needed for signing
   inherit (cfg.firmware.secureBoot) requiredSystemFeatures;
 } ''
-  export BOARDID=${variant.boardid}
-  export BOARDSKU=${variant.boardsku}
-  export FAB=${variant.fab}
-  export BOARDREV=${variant.boardrev}
-  ${lib.optionalString (variant.chipsku != null) ''
-  export CHIP_SKU=${variant.chipsku}
-  ''}
-  export CHIPREV=${variant.chiprev}
-  ${lib.optionalString (variant.ramcode != null) ''
-  export RAMCODE=${variant.ramcode}
-  ''}
+  set -a
+  source ${boardSpec}
+  set +a
 
   ${cfg.firmware.secureBoot.preSignCommands pkgs}
 
