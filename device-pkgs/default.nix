@@ -17,6 +17,8 @@
 , deviceTree
 , tio
 , expect
+, fetchurl
+, python3
 }:
 
 let
@@ -26,8 +28,10 @@ let
   inherit (cfg.firmwarePkgs)
     chipId
     flashInitrd
+    flashInitrdBmc
     mkFlashScript
     l4tMajorMinorPatchVersion
+    socType
     l4tAtLeast
     ;
 
@@ -76,7 +80,7 @@ let
     || cfg.firmware.uefi.secureBoot.enrollDefaultKeys;
 
   # Produces a script that boots a given kernel, initrd, and cmdline using the RCM boot method.
-  mkRcmBootScript = { kernelPath, initrdPath, kernelCmdline, ... }@args: mkFlashScriptAuto (
+  mkRcmBootScript = { kernelPath, initrdPath, kernelCmdline, ... }@args:
     builtins.removeAttrs args [ "kernelPath" "initrdPath" "kernelCmdline" ] // {
       preFlashCommands = ''
         cp ${kernelPath} kernel/Image
@@ -126,23 +130,22 @@ let
           cd bootloader; bash ./flashcmd.txt
         )
       '';
-    }
-  );
+    };
 
   # Produces a script which boots into this NixOS system via RCM mode
   rcmBoot = writeShellApplication {
     name = "rcmboot-nixos";
-    text = mkRcmBootScript {
+    text = mkFlashScriptAuto (mkRcmBootScript {
       # See nixpkgs nixos/modules/system/activatation/top-level.nix for standard usage of these paths
       kernelPath = "${config.system.build.kernel}/${config.system.boot.loader.kernelFile}";
       initrdPath = "${config.system.build.initialRamdisk}/${config.system.boot.loader.initrdFile}";
       kernelCmdline = "init=${config.system.build.toplevel}/init ${toString config.boot.kernelParams}";
-    };
+    });
     meta.platforms = [ "x86_64-linux" ];
   };
 
   initrdFlash = import ./initrdflash-script.nix {
-    inherit mkRcmBootScript config flashInitrd lib l4tMajorMinorPatchVersion writeText deviceTree tio expect;
+    inherit mkRcmBootScript mkFlashScriptAuto config flashInitrd lib l4tMajorMinorPatchVersion writeText deviceTree tio expect;
   };
 
   # TODO: The flash script should not have the kernel output in its runtime closure
@@ -152,6 +155,24 @@ let
       text = initrdFlash.initrdFlashScript;
       meta.platforms = [ "x86_64-linux" ];
     };
+
+  # The RCM-boot blob the BMC rehosts: flash-tools specialized to a single variant (sign now, flash
+  # later, since the BMC runs the commands in rcmboot_blob/ verbatim), booting the flash initrd like
+  # initrdFlashScript does. It differs by using flashInitrdBmc, which sends the flash output to the
+  # initrd console: nothing on the BMC reads the USB serial gadget.
+  bmcRcmBootBlob = nvidia-jetpack.flash-tools-flashcmd.override {
+    inherit mkFlashScript;
+    mkFlashScriptArgs = mkRcmBootScript (initrdFlash.mkInitrdRcmBootArgs {
+      initrd = flashInitrdBmc;
+    });
+  };
+
+  # Firmware package for the IGX BMC's update service (Web UI / Redfish). The BMC RCM-boots the
+  # flash initrd on the IGX host, like initrdFlashScript does from a host PC.
+  igxBmcQspiFwpkg = import ./igx-bmc-fwpkg.nix {
+    inherit config lib runCommand writeText fetchurl python3 socType l4tMajorMinorPatchVersion;
+    rcmBootBlob = bmcRcmBootBlob;
+  };
 
   fuseScript = writeShellApplication {
     name = "fuse-${cfg.name}";
@@ -245,7 +266,7 @@ let
     '';
 in
 {
-  inherit initrdFlashScript legacyFlashScript fuseScript rcmBoot pkcListComboHash mkRcmBootScript;
+  inherit initrdFlashScript legacyFlashScript fuseScript rcmBoot pkcListComboHash mkRcmBootScript igxBmcQspiFwpkg;
   inherit (initrdFlash) mkInitrdRcmBootScript;
   flashScript = initrdFlashScript;
 }

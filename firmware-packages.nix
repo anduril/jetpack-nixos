@@ -112,6 +112,22 @@ let
       buildPlatformFlashTools = buildFirmwarePkgs.flash-tools;
       l4tFlashTools = if cfg.firmware.useFlasherPkgsForL4tTools then cfg.flasherFirmwarePkgs.flash-tools else buildPlatformFlashTools;
 
+      # This environment RUNS on the device, even when this firmware scope is
+      # for x86 flashing/build tools. Reuse the outer NixOS package set exactly;
+      # never auto-fill pkgs or runtime helpers from the flashing host's scope.
+      mkFlashInitrd = extraConfig: devicePkgs.callPackage ./device-pkgs/flash-initrd {
+        pkgs = devicePkgs;
+        extraModules = cfg.flashScriptOverrides.additionalInitrdFlashModules;
+        inherit (cfg.firmwarePkgs) flashFromDevice signedFirmware;
+        extraConfig = {
+          imports = [ cfg.flashScriptOverrides.additionalInitrdFlashNixosModules ];
+          boot = {
+            inherit (config.boot) kernelPackages extraModulePackages;
+            initrd.systemd.emergencyAccess = cfg.firmware.secureBoot.pkcFile == null;
+          };
+        } // extraConfig;
+      };
+
       # NVIDIA's IGX MB1 pinmux and GPIO BCT as shipped in their r38.4.0 BSP: unlike r39.2.1's,
       # they are generated from pinmux spreadsheet revision 18. r38.5 ships the same files and
       # NVIDIA publishes no r38.5 BSP tarball.
@@ -236,21 +252,11 @@ let
         postPatch = postPatch + cfg.flashScriptOverrides.postPatch;
       });
 
-      # This environment RUNS on the device, even when this firmware scope is
-      # for x86 flashing/build tools. Reuse the outer NixOS package set exactly;
-      # never auto-fill pkgs or runtime helpers from the flashing host's scope.
-      flashInitrd = devicePkgs.callPackage ./device-pkgs/flash-initrd {
-        pkgs = devicePkgs;
-        extraModules = cfg.flashScriptOverrides.additionalInitrdFlashModules;
-        inherit (cfg.firmwarePkgs) flashFromDevice signedFirmware;
-        extraConfig = {
-          imports = [ cfg.flashScriptOverrides.additionalInitrdFlashNixosModules ];
-          boot = {
-            inherit (config.boot) kernelPackages extraModulePackages;
-            initrd.systemd.emergencyAccess = cfg.firmware.secureBoot.pkcFile == null;
-          };
-        };
-      };
+      flashInitrd = mkFlashInitrd { };
+
+      # Initrd for BMC-driven firmware flashing (igxBmcQspiFwpkg): nothing on the BMC reads the
+      # flash initrd's USB serial gadget, so flash progress goes to the initrd console instead.
+      flashInitrdBmc = mkFlashInitrd { jetson-flash.consoleOutput = "console"; };
 
       # mkFlashScript is declared here due to its dependence on values from
       # `config`, but it is not inherently tied to any one particular
