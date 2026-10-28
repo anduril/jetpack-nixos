@@ -119,7 +119,7 @@ let
     {
       nativeBuildInputs = [ python3 patchfv ];
       passthru = {
-        inherit biosVersion;
+        inherit biosVersion defconfig;
         inherit (unstamped-firmware.passthru) srcs;
       };
     } ''
