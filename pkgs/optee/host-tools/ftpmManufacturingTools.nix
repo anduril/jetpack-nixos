@@ -14,8 +14,6 @@ let
   toolSrc = "${nvOpteeSrc}/optee/samples/ftpm-helper/host/tool";
   genEkbSrc = "${nvOpteeSrc}/optee/samples/hwkey-agent/host/tool/gen_ekb/gen_ekb.py";
 
-  # ecdsa is required by NVIDIA's tools; nixpkgs marks it insecure
-  # (CVE-2024-23342, wontfix), so building needs NIXPKGS_ALLOW_INSECURE=1.
   pythonEnv = python3.withPackages (ps: [
     ps.cryptography
     ps.pyaes
@@ -24,8 +22,12 @@ let
     ps.oscrypto
     ps.pycryptodome
     ps.pycryptodomex
-    ps.ecdsa
   ]);
+
+  cryptographyPatch =
+    if l4tOlder "36" then ./ftpmManufacturingTools-jp5-cryptography.patch
+    else if l4tOlder "39" then ./ftpmManufacturingTools-jp6-cryptography.patch
+    else ./ftpmManufacturingTools-jp7-cryptography.patch;
 
   runtimePath = lib.makeBinPath [
     pythonEnv
@@ -72,6 +74,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     cp -r ${toolSrc}/. $out/libexec/ftpm/
     cp ${genEkbSrc} $out/libexec/ftpm/gen_ekb.py
     chmod -R u+w $out/libexec/ftpm
+
+    # No fuzz: a source bump must fail here, not apply a hunk at the wrong place.
+    patch --no-backup-if-mismatch --fuzz=0 -d $out/libexec/ftpm -p1 < ${cryptographyPatch}
 
     substituteInPlace $out/libexec/ftpm/odm_ekb_gen.py \
       --replace-fail \

@@ -1,0 +1,173 @@
+diff --git a/ftpm_manufacturer_gen_ek_csr.sh b/ftpm_manufacturer_gen_ek_csr.sh
+index 97c188b..ebdf0ec 100755
+--- a/ftpm_manufacturer_gen_ek_csr.sh
++++ b/ftpm_manufacturer_gen_ek_csr.sh
+@@ -7,7 +7,6 @@
+ #   sudo apt-get update
+ #   sudo apt-get install python3-pip
+ #   python3 -m pip install asn1crypto (version 1.5.1)
+-#   python3 -m pip install ecdsa (version 1.14.0)
+ #   python3 -m pip install numpy (version 1.24.4)
+ #   python3 -m pip install oscrypto (version 1.3.0)
+ #   python3 -m pip install pyaes (version 1.6.1)
+diff --git a/ftpm_manufacturer_gen_ek_csr_tool.py b/ftpm_manufacturer_gen_ek_csr_tool.py
+index 04e3a00..e2eb975 100755
+--- a/ftpm_manufacturer_gen_ek_csr_tool.py
++++ b/ftpm_manufacturer_gen_ek_csr_tool.py
+@@ -9,7 +9,6 @@
+ #   sudo agp-get remove python3-cryptography
+ #   python3 -m pip install asn1crypto (version 1.5.1)
+ #   python3 -m pip install cryptography (version 41.0.1)
+-#   python3 -m pip install ecdsa (version 1.14.0)
+ #   python3 -m pip install numpy (version 1.24.4)
+ #   python3 -m pip install oscrypto (version 1.3.0)
+ #   python3 -m pip install pyaes (version 1.6.1)
+@@ -19,7 +18,7 @@ import argparse
+ import os
+ import textwrap
+ 
+-from ecdsa import NIST256p
++from cryptography.hazmat.primitives.asymmetric import ec
+ from lib.aes_drbg import AES_DRBG
+ from lib.ftpm_ek import RSA2K_Gen_Key, EC_Gen_Key
+ from lib.ftpm_ek_csr import fTPM_Gen_EK_CSR
+@@ -50,8 +49,8 @@ class fTPM_EK_CSR_Tool:
+             rsa_gen_key = RSA2K_Gen_Key(2048, self.drbg.df_drbg_generate)
+             self.ek_priv_key, self.ek_pub_key = rsa_gen_key.generate_key_pair()
+         elif key_type == 'ec':
+-            ec_gen_key = EC_Gen_Key(NIST256p, self.drbg.df_drbg_generate)
+-            self.ek_priv_key, self.ek_pub_key = ec_gen_key.gen_ecdsa_keypair_by_extra_random_bits(NIST256p, self.drbg.df_drbg_generate)
++            ec_gen_key = EC_Gen_Key(ec.SECP256R1(), self.drbg.df_drbg_generate)
++            self.ek_priv_key, self.ek_pub_key = ec_gen_key.gen_ecdsa_keypair_by_extra_random_bits()
+ 
+     def generate_ek_csr(self, subject_cn, subject_on, subject_Cn, ek_csr_file_name):
+         ek_csr = fTPM_Gen_EK_CSR(subject_cn, subject_on, subject_Cn, ek_csr_file_name, self.ek_priv_key, self.ek_pub_key)
+diff --git a/kdk_gen.py b/kdk_gen.py
+index 2726e91..d602f05 100755
+--- a/kdk_gen.py
++++ b/kdk_gen.py
+@@ -10,7 +10,9 @@ import errno
+ from cryptography.hazmat.primitives import hmac, hashes
+ from cryptography.hazmat.primitives.kdf import kbkdf
+ from cryptography.hazmat.backends import default_backend
+-from ecdsa import NIST256p, SigningKey
++from cryptography.hazmat.primitives import serialization
++from cryptography.hazmat.primitives.asymmetric import ec
++from lib.ftpm_ek import SECP256R1_ORDER
+ from lib.aes_drbg import AES_DRBG
+ from lib.silicon_id_csr import Device_Gen_Silicon_ID_CSR
+ 
+@@ -72,7 +74,7 @@ def gen_ecdsa_private_key(seed: bytes):
+         key = drbg.generate(64)
+         key = key[0:32]
+         int_key = int.from_bytes(key, "big")
+-        if int_key > 0 and int_key < NIST256p.order:
++        if int_key > 0 and int_key < SECP256R1_ORDER:
+             # print("An ECDSA private key is generated: " + key.hex() + ". Rounds: " + str(i + 1))
+             break
+ 
+@@ -109,18 +111,33 @@ def gen_silicon_id_pubkey_and_csr(kdk: str, sn: bytes, gen_csr: bool,
+     ecdsa_key = gen_ecdsa_private_key(silicon_id_asym)
+     if len(ecdsa_key) == 0:
+         return ""
+-    silicon_id_private_key = SigningKey.from_string(ecdsa_key, curve=NIST256p)
+-    silicon_id_public_key = silicon_id_private_key.get_verifying_key()
++    silicon_id_private_key = ec.derive_private_key(
++        int.from_bytes(ecdsa_key, "big"), ec.SECP256R1()
++    )
++    silicon_id_public_key = silicon_id_private_key.public_key()
+     # print("Silicon ID private key: \n" + silicon_id_private_key.to_pem().decode("ascii"))
+     # print("Silicon ID public key: \n" + silicon_id_public_key.to_pem().decode("ascii"))
+ 
+     if not gen_csr:
+-        return silicon_id_public_key.to_string().hex()
++        return silicon_id_public_key.public_bytes(
++            serialization.Encoding.X962,
++            serialization.PublicFormat.UncompressedPoint,
++        )[1:].hex()
+     else:
+         silicon_id_csr = Device_Gen_Silicon_ID_CSR(csr_common_name, csr_org_name, csr_country_name,
+-                                                   silicon_id_private_key.to_der(),
+-                                                   silicon_id_public_key.to_der())
+-        return silicon_id_public_key.to_string().hex(), silicon_id_csr.build_csr()
++                                                   silicon_id_private_key.private_bytes(
++                                                       serialization.Encoding.DER,
++                                                       serialization.PrivateFormat.TraditionalOpenSSL,
++                                                       serialization.NoEncryption(),
++                                                   ),
++                                                   silicon_id_public_key.public_bytes(
++                                                       serialization.Encoding.DER,
++                                                       serialization.PublicFormat.SubjectPublicKeyInfo,
++                                                   ))
++        return silicon_id_public_key.public_bytes(
++            serialization.Encoding.X962,
++            serialization.PublicFormat.UncompressedPoint,
++        )[1:].hex(), silicon_id_csr.build_csr()
+ 
+ def clean(input):
+     tmpFile = "tmp.csv"
+diff --git a/lib/ftpm_ek.py b/lib/ftpm_ek.py
+index 58ae567..efb9027 100644
+--- a/lib/ftpm_ek.py
++++ b/lib/ftpm_ek.py
+@@ -3,30 +3,45 @@
+ 
+ from Cryptodome.PublicKey.RSA import RsaKey
+ from Cryptodome.Math.Numbers import Integer
+-from ecdsa import SigningKey, util
++from cryptography.hazmat.primitives import serialization
++from cryptography.hazmat.primitives.asymmetric import ec
+ import numpy as np
+ 
++SECP256R1_ORDER = int("FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551", 16)
++CURVE_ORDERS = {"secp256r1": SECP256R1_ORDER}
++
+ class EC_Gen_Key:
+     def __init__(self, curve, rand_func):
++        if curve.name not in CURVE_ORDERS:
++            raise ValueError("Unsupported ECC curve.")
++
+         self.curve = curve
+-        self.rand_rand_func = rand_func
++        self.rand_func = rand_func
+ 
+     # This function uses the method defined in FIPS 186-4,
+     # section B.4.1 Key Pair Generation Using Extra Random Bits,
+     # to generate an ECDSA private key.
+-    def gen_ecdsa_keypair_by_extra_random_bits(self, curve, rand_func):
+-        _req_seed_len = util.orderlen(curve.order) + 8
+-
+-        _extra_random = rand_func(_req_seed_len)
+-        _minus_1 = curve.order - 1
+-        _extra_random = int(_extra_random.hex(), 16) % _minus_1
+-        _d = _extra_random + 1
+-        _d_hex = _d.to_bytes(util.orderlen(curve.order), byteorder='big')
+-
+-        _ec_priv_key = SigningKey.from_string(_d_hex, curve)
+-        _ec_pub_key = _ec_priv_key.get_verifying_key()
+-
+-        return _ec_priv_key.to_der(), _ec_pub_key.to_der()
++    def gen_ecdsa_keypair_by_extra_random_bits(self):
++        curve_order = CURVE_ORDERS[self.curve.name]
++        seed_length = (curve_order.bit_length() + 7) // 8 + 8
++
++        extra_random = self.rand_func(seed_length)
++        private_value = int.from_bytes(extra_random, "big") % (curve_order - 1) + 1
++
++        private_key = ec.derive_private_key(private_value, self.curve)
++        public_key = private_key.public_key()
++
++        return (
++            private_key.private_bytes(
++                serialization.Encoding.DER,
++                serialization.PrivateFormat.TraditionalOpenSSL,
++                serialization.NoEncryption(),
++            ),
++            public_key.public_bytes(
++                serialization.Encoding.DER,
++                serialization.PublicFormat.SubjectPublicKeyInfo,
++            ),
++        )
+ 
+ class RSA2K_Gen_Key:
+     def __init__(self, key_len_bits, rand_func):
