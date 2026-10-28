@@ -125,7 +125,7 @@ lib.extendMkDerivation {
       ];
       strictDeps = true;
 
-      env = {
+      env = env // {
         NIX_CFLAGS_COMPILE = (env.NIX_CFLAGS_COMPILE or "")
           # NVIDIA's PrePI performs C function calls before stack has been set up.
           # https://github.com/NVIDIA/edk2-nvidia/blob/r38.2/Silicon/NVIDIA/Library/TegraPlatformInfoLib/AArch64/TegraPlatformInfo.S#L61
@@ -149,7 +149,7 @@ lib.extendMkDerivation {
         # trick taken from https://src.fedoraproject.org/rpms/edk2/blob/08f2354cd280b4ce5a7888aa85cf520e042955c3/f/edk2.spec#_319
         ${"GCC5_${targetArch}_PREFIX"} = stdenv.cc.targetPrefix;
         ${"GCC_${targetArch}_PREFIX"} = stdenv.cc.targetPrefix;
-      } // env;
+      };
 
       # see nixpkgs/pkgs/by-name/ed/edk2/package.nix
       hardeningDisable = [
