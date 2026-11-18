@@ -1,5 +1,7 @@
-# A scope: a member overridden with overrideScope (e.g. a variant's, through
-# `variants`) reaches signedFirmware and bup.
+# The decomposed-signing scope: per variant, a stock run (`reference`) and our
+# signed leaves, assembled into signedFirmware, bup and rcmBundle. A member
+# overridden with overrideScope (e.g. a variant's, through `variants`) reaches
+# all three.
 { lib, pkgs, newScope, cfg, jetpack, dtbsDir }@args:
 lib.makeScope newScope (self:
 let
@@ -36,6 +38,34 @@ in
 
   signedFirmware = self.callPackage ./signed-firmware.nix { };
   bup = self.callPackage ./bup-payload.nix { };
+
+  inherit (self.callPackage ./rcm-detect.nix {
+    inherit (builtins.head self.variantsList) fuselevel;
+    chipskus = lib.mapAttrs (_: v: v.chipsku) self.variants;
+  }) rcmDetect mkRcmDetectVariant;
+
+  # RCM boot of one kernel, initrd and cmdline, with the RCM overlay set
+  # (mkRcmBootScript's arguments): baseRcm and rcmBundle per variant, one bootImg.
+  # tegrarcm and tegrahost are the flashing host's tegrarcm_v2 and tegrahost_v2.
+  mkRcm = { kernel, initrd, cmdline, additionalDtbOverlays, tegrarcm, tegrahost }: rec {
+    # Each variant's scope with its RCM run as the reference, so bldtb,
+    # cpublInput and dceInput are rebuilt against it.
+    variants = lib.mapAttrs
+      (_: v: v.overrideScope (final: _: {
+        reference = final.callPackage ./base-rcm.nix { inherit additionalDtbOverlays; };
+        rcmLeaves = leaves.rcm final v.dce-fw;
+      }))
+      self.variants;
+    baseRcm = lib.mapAttrs (_: v: v.reference) variants;
+    # The board name and base cmdline come from the board conf, the same for every variant.
+    bootImg = self.callPackage ./boot-img.nix {
+      inherit kernel initrd cmdline;
+      baseRcm = variants.${(builtins.head self.variantsList).key}.reference;
+    };
+    rcmBundle = lib.mapAttrs
+      (_: v: v.callPackage ./rcm-bundle.nix { inherit bootImg tegrarcm tegrahost; baseRcm = v.reference; leaves = v.rcmLeaves; })
+      variants;
+  };
 
   # cpubl contains the UEFI that this hash stamps, so hash signedFirmware with
   # each cpubl replaced by its bldtb. biosVersion also hashes the unstamped UEFI.

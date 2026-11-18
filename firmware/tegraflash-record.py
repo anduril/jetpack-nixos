@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Stands in for bootloader/tegraflash.py (base-flash-bins.nix installs it with
+# Stands in for bootloader/tegraflash.py (base-flash.nix installs it with
 # the real script's shebang): appends each call's argv to $TEGRAFLASH_RECORD
 # for tegraflash-audit.py, then execs the real script. exec keeps the PID,
 # which names tegraflash's work dir (bootloader/<pid>).

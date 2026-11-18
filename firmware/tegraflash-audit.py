@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Holds the tegraflash.py calls that tegraflash-record.py recorded during
-# base-flash-bins' flash.sh run to tegraflash-model.nix, then writes what the
-# sign pass fed the kernel DTB into (overlaySet/, dce/, ramcode) to $out.
+# Audit step of base-flash.nix: checks the tegraflash.py calls that
+# tegraflash-record.py recorded against tegraflash-model.nix, and writes what the
+# sign pass fed the kernel DTB (overlaySet/, dce/, ramcode) to $out.
 # Prints each call's work dir, one per line, in model order.
 # Usage: tegraflash-audit.py <model.json> <record.jsonl> <out>
 import json

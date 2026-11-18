@@ -452,7 +452,7 @@ in
         # Rebind callPackages as well: its nested callPackage (e.g. Stuart) must see
         # this firmware fixed point, not the SDK's or top-level Nixpkgs'.
         inherit (sdk) bspSrc gitRepos l4tMajorMinorPatchVersion jetpackMajorMinorPatchVersion
-          l4tAtLeast l4tOlder patchfv flashFromDevice signImage bldtb;
+          l4tAtLeast l4tOlder patchfv flashFromDevice signImage signFile bldtb;
         # Use the spliced package set so nativeBuildInputs such as python3 and
         # nukeReferences resolve to build-platform packages when cross compiling.
         callPackages = lib.callPackagesWith (pkgs.__splicedPackages // sdk // finalJetpack);
