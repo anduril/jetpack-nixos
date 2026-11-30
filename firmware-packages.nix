@@ -229,10 +229,14 @@ let
         inherit (cfg.firmware.uefi.capsuleAuthentication) trustedPublicCertPemFile;
       })) uefi-firmware;
 
-      # The UEFI a board's conf names in _FLASHING_UEFI, which NVIDIA's tools RCM-boot to flash
-      # instead of the UEFI persisted to the device. Null unless a carrier board sets one; see
-      # mkRcmBootArgs in ./device-pkgs/default.nix.
-      flashing-uefi-firmware = null;
+      # igx-thor-devkit.conf names uefi_t26x_minimal in _FLASHING_UEFI: the general IGX UEFI tries
+      # network boot instead of boot.img when RCM-booted. Build it like uefi-firmware, because
+      # NVIDIA's prebuilt minimal UEFI asserts in Tcg2Dxe without the fTPM TA our tos.img omits
+      # unless fTPM is enabled.
+      flashing-uefi-firmware =
+        if cfg.carrierBoard == "igx-devkit"
+        then finalJetpack.uefi-firmware.override { defconfig = "${finalJetpack.socFamily}_minimal"; }
+        else null;
 
       inherit (finalJetpack.callPackages ./pkgs/uefi-firmware/r${l4tMajorVersion} ({
         inherit (finalJetpack) l4tMajorMinorPatchVersion socFamily;
