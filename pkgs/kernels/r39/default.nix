@@ -1,5 +1,6 @@
 { lib
 , applyPatches
+, fetchpatch
 , realtime ? false
 , kernelPatches ? [ ]
 , structuredExtraConfig ? { }
@@ -49,6 +50,7 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
+    (import ../tools-128bit-types.nix { inherit fetchpatch; })
   ] ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {

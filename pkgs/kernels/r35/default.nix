@@ -1,6 +1,7 @@
 { applyPatches
 , lib
 , fetchFromGitHub
+, fetchpatch
 , l4t-xusb-firmware
 , realtime ? false
 , kernelPatches ? [ ]
@@ -177,6 +178,7 @@ in
       name = "spi: tegra210-qspi: scale xfer completion timeout to transfer size";
       patch = ./0005-spi-tegra210-qspi-scale-xfer-completion-timeout-to-.patch;
     }
+    (import ../tools-128bit-types.nix { inherit fetchpatch; })
   ] ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
