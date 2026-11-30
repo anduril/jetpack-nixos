@@ -229,6 +229,11 @@ let
         inherit (cfg.firmware.uefi.capsuleAuthentication) trustedPublicCertPemFile;
       })) uefi-firmware;
 
+      # The UEFI a board's conf names in _FLASHING_UEFI, which NVIDIA's tools RCM-boot to flash
+      # instead of the UEFI persisted to the device. Null unless a carrier board sets one; see
+      # mkRcmBootArgs in ./device-pkgs/default.nix.
+      flashing-uefi-firmware = null;
+
       inherit (finalJetpack.callPackages ./pkgs/uefi-firmware/r${l4tMajorVersion} ({
         inherit (finalJetpack) l4tMajorMinorPatchVersion socFamily;
         patchfv = buildFirmwarePkgs.patchfv;
