@@ -50,8 +50,9 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
+  ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
-  ] ++ kernelPatches;
+  ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
     # Override the default CMA_SIZE_MBYTES=32M setting in common-config.nix with the default from tegra_defconfig

@@ -178,8 +178,9 @@ in
       name = "spi: tegra210-qspi: scale xfer completion timeout to transfer size";
       patch = ./0005-spi-tegra210-qspi-scale-xfer-completion-timeout-to-.patch;
     }
+  ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
-  ] ++ kernelPatches;
+  ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
     #  MODPOST modules-only.symvers
