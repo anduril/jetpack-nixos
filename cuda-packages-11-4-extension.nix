@@ -25,7 +25,7 @@ let
       "cuda_nvml_dev"
       "cuda_nvprune"
       "cuda_nvrtc"
-      "cuda_nvtx"
+      (if prevCudaPackages ? nvtx then "nvtx" else "cuda_nvtx")
       "cuda_sanitizer_api"
       "libcublas"
       "libcufft"
@@ -34,7 +34,11 @@ let
       "libcusparse"
       "libnpp"
     ]
-      (name: finalCudaPackages.debWrapBuildRedist { drv = prevCudaPackages.${name}; })
+      (name: finalCudaPackages.debWrapBuildRedist ({
+        drv = prevCudaPackages.${name};
+      } // lib.optionalAttrs (name == "nvtx") {
+        sourceName = "cuda-nvtx";
+      }))
     # Some of our packages need a bit more help: typically this involves additional normalization or including more dependencies.
     // {
       debWrapBuildRedist = import ./pkgs/cuda-packages-11-4/debWrapBuildRedist.nix {
