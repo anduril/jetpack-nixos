@@ -145,11 +145,39 @@ let
     inherit mkRcmBootScript config flashInitrd lib l4tMajorMinorPatchVersion writeText deviceTree tio expect;
   };
 
+  # Boots the MB2 applet over RCM and has it coldboot the device out of recovery mode.
+  coldbootScript = writeShellApplication {
+    name = "coldboot-${cfg.name}";
+    text = import ./flash-script.nix {
+      inherit lib l4tAtLeast;
+      inherit (nvidia-jetpack) flash-tools socFamily;
+      flashCommands = ''
+        ${lib.optionalString (cfg.firmware.secureBoot.pkcFile != null) (cfg.firmware.secureBoot.preSignCommands buildPackages)}
+        # flash.sh exits nonzero parsing chip_info.bin after it has written readinfocmd.txt.
+        ./flash.sh --no-flash --no-root-check --read-info "$@" ${toString cfg.flashScriptOverrides.flashArgs} || true
+        cd bootloader
+        sed -n '/^\.\/tegraflash\.py/{s/; *reboot recovery//;p}' readinfocmd.txt > applet.sh
+        bash ./applet.sh
+        ./tegrarcm_v2 --chip ${chipId} 0 --reboot coldboot
+      '';
+      dtbsDir = config.hardware.deviceTree.package;
+    };
+    meta.platforms = [ "x86_64-linux" ];
+  };
+
   # TODO: The flash script should not have the kernel output in its runtime closure
   initrdFlashScript =
     writeShellApplication {
       name = "initrd-flash-${cfg.name}";
-      text = initrdFlash.initrdFlashScript;
+      text = initrdFlash.initrdFlashScript + lib.optionalString (chipId == "0x26") ''
+        # A Thor put in recovery at power-on returns to recovery on the flash kernel's warm reboot.
+        for _ in $(seq 30); do
+          if grep -qsx 7026 /sys/bus/usb/devices/*/idProduct; then
+            exec ${lib.getExe coldbootScript} "$@"
+          fi
+          sleep 1
+        done
+      '';
       meta.platforms = [ "x86_64-linux" ];
     };
 
@@ -245,7 +273,7 @@ let
     '';
 in
 {
-  inherit initrdFlashScript legacyFlashScript fuseScript rcmBoot pkcListComboHash mkRcmBootScript;
+  inherit initrdFlashScript legacyFlashScript fuseScript coldbootScript rcmBoot pkcListComboHash mkRcmBootScript;
   inherit (initrdFlash) mkInitrdRcmBootScript;
   flashScript = initrdFlashScript;
 }
