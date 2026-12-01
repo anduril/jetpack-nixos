@@ -418,7 +418,11 @@ in
         "algif_skcipher"
       ];
 
-      boot.initrd.systemd.tpm2.enable = lib.mkIf (jetpackOlder "7") (lib.mkDefault false);
+      # The only TPM on these devices is OP-TEE's fTPM, whose driver can come up in the initrd only with the early-boot
+      # tee-supplicant. Otherwise, when UEFI advertises a TPM (e.g. stock NVIDIA firmware), systemd-tpm2-generator makes
+      # the initrd wait the full device timeout (~90s) for /dev/tpm0 and /dev/tpmrm0. JetPack 5/6 kernels lack the
+      # modules the initrd TPM2 support pulls in.
+      boot.initrd.systemd.tpm2.enable = lib.mkDefault (jetpackAtLeast "7" && cfg.firmware.optee.ftpm.enable && cfg.firmware.optee.supplicant.earlyBoot.enable);
       boot.extraModulePackages = lib.optional (jetpackAtLeast "6") config.boot.kernelPackages.nvidia-oot-modules;
 
       hardware.firmware = with pkgs.nvidia-jetpack; [
