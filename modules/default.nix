@@ -516,6 +516,8 @@ in
           Type = "oneshot";
           ExecStart = "${pkgs.nvidia-jetpack.l4t-tools}/bin/jetson_clocks";
         };
+        # jetson_clocks calls lsmod to detect the Orin iGPU.
+        path = [ pkgs.kmod ];
         after = [ "nvpmodel.service" ];
         wantedBy = [ "multi-user.target" ];
       };
