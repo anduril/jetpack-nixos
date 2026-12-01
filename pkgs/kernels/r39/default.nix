@@ -49,6 +49,10 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
+    {
+      name = "tools: linux/types.h: Add 128-bit integer types for arm64 UAPI structures";
+      patch = ./0001-tools-linux-types.h-Add-128-bit-integer-types-for-arm.patch;
+    }
   ] ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
