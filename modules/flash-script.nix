@@ -241,8 +241,22 @@ in
           per-image signing of the firmware jetpack-nixos supplies (OP-TEE, ATF,
           EKS, UEFI, kernel DTB), so changing those doesn't rerun flash.sh.
           Enabling it changes the UEFI version stamp, so devices apply one
-          capsule update
+          capsule update. It also adds `firmware-measurements.json`, the
+          predicted PCR 0 of each variant, to signedFirmware, bup, the flash
+          initrd and initrdFlashScript, and a `firmwareMeasurements` output to
+          uefiCapsuleUpdate
         '';
+
+        measurements.enforce = mkOption {
+          type = types.bool;
+          default = true;
+          description = ''
+            Fail the signedFirmware build, and so the capsule and flasher, when
+            a variant's PCR 0 can't be predicted (decomposedFirmware). When
+            false, such a variant's `pcr0` is null with a `reason` and the
+            firmware still builds.
+          '';
+        };
 
         eksFile = mkOption {
           type = types.nullOr types.path;
@@ -550,6 +564,7 @@ in
 
       }
       (lib.optionalAttrs cfg.firmware.fskp.enable { inherit (cfg.firmwarePkgs) fskpFuseScript; })
+      (lib.optionalAttrs cfg.firmware.decomposedFirmware.enable { inherit (cfg.firmwarePkgs) firmwareMeasurements; })
     ];
 
     hardware.nvidia-jetpack.flashScriptOverrides.flashArgs = lib.mkAfter (

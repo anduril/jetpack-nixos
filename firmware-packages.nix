@@ -201,6 +201,7 @@ let
         pkgs = devicePkgs;
         extraModules = cfg.flashScriptOverrides.additionalInitrdFlashModules;
         inherit (cfg.firmwarePkgs) flashFromDevice signedFirmware;
+        withFirmwareMeasurements = cfg.firmware.decomposedFirmware.enable;
         extraConfig = {
           imports = [ cfg.flashScriptOverrides.additionalInitrdFlashNixosModules ];
           boot = {
@@ -268,6 +269,11 @@ let
       uefiCapsuleUpdate = pkgs.runCommand "uefi-${cfg.name}-${finalJetpack.l4tMajorMinorPatchVersion}.Cap"
         ({
           nativeBuildInputs = [ pkgs.buildPackages.python3 pkgs.buildPackages.openssl ];
+        } // lib.optionalAttrs cfg.firmware.decomposedFirmware.enable {
+          # The measurements of the images in this capsule's BUP. A separate
+          # output: $out is the capsule file itself.
+          outputs = [ "out" "firmwareMeasurements" ];
+          meta.outputsToInstall = [ "out" ];
         } // lib.optionalAttrs cfg.firmware.uefi.capsuleAuthentication.enable {
           inherit (cfg.firmware.uefi.capsuleAuthentication) requiredSystemFeatures;
           __noChroot = cfg.firmware.secureBoot.noChroot;
@@ -284,6 +290,8 @@ let
           -i ${finalJetpack.bup}/bl_only_payload \
           -o $out \
           ${finalJetpack.socType}
+        '' + lib.optionalString cfg.firmware.decomposedFirmware.enable ''
+          cp ${finalJetpack.bup}/firmware-measurements.json $firmwareMeasurements
         '');
 
       signedFirmware =
@@ -432,6 +440,10 @@ let
     };
   } // lib.optionalAttrs cfg.firmware.decomposedFirmware.enable {
     inherit (finalJetpack.decomposed) signedFirmware bup;
+    # A copy of signedFirmware's. Prefer the copy in the artifact you deploy.
+    firmwareMeasurements = (flasherPkgsOr pkgs).runCommand
+      "firmware-measurements-${cfg.name}-${finalJetpack.l4tMajorMinorPatchVersion}.json"
+      { } "cp ${finalJetpack.decomposed.signedFirmware}/.firmware-measurements.json $out";
   };
 in
 {

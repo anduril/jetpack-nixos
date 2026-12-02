@@ -213,6 +213,11 @@ let
         config.system.build.kernel
         nvidia-jetpack.flash-tools
       ];
+    } // lib.optionalAttrs cfg.firmware.decomposedFirmware.enable {
+      # The measurements of the images its initrd flashes.
+      buildCommand = prev.buildCommand + ''
+        cp ${flashInitrd}/firmware-measurements.json "$out/firmware-measurements.json"
+      '';
     });
 
   fuseScript = writeShellApplication {

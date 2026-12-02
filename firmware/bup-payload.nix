@@ -1,5 +1,6 @@
 # bup: `flash.sh --bup --multi-spec`, i.e. l4t_bup_gen run once per variant over
-# signedFirmware. $out has payloads_<socFamily>/*.
+# signedFirmware. $out has payloads_<socFamily>/* and signedFirmware's
+# firmware-measurements.json.
 { lib, runCommand, buildPackages, cfg, jetpack, signedFirmware, variantsList }:
 let
   flash-tools = jetpack.l4tFlashTools;
@@ -30,4 +31,5 @@ runCommand "bup-${cfg.name}-${jetpack.l4tMajorMinorPatchVersion}" { } (''
   variantsList + ''
   mkdir $out
   cp payloads_*/* $out/
+  cp ${signedFirmware}/.firmware-measurements.json $out/firmware-measurements.json
 '')
