@@ -17,6 +17,13 @@ Tested-by: Jameson Thies <jthies@google.com>
 Reviewed-by: Jameson Thies <jthies@google.com>
 Link: https://lore.kernel.org/r/20240612180448.1.I805556c176c626872c15ce001f0e8198e1f95ae1@changeid
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+
+Backport notes:
+  Adapted to JetPack r39 (Linux 6.8.12), which still uses
+  onboard_usb_hub.c rather than onboard_usb_dev.c. Apply the same
+  device-tree match check to the older driver without pulling in
+  the upstream driver rename.
 
 --- a/drivers/usb/misc/onboard_usb_hub.c
 +++ b/drivers/usb/misc/onboard_usb_hub.c
