@@ -47,6 +47,10 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./patches/kernel/0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
+    {
+      name = "phy: tegra: xusb: only reset VBUS & ID override for OTG and peripheral ports";
+      patch = ./patches/kernel/0003-phy-tegra-xusb-only-reset-VBUS-ID-override-for-OTG-p.patch;
+    }
   ] ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {

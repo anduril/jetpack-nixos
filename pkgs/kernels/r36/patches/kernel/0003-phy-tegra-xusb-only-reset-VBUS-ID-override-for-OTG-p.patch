@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Josh Hoffer <jhoffer@anduril.com>
+Date: Thu, 3 Dec 2026 00:00:00 +0000
+Subject: [PATCH] phy: tegra: xusb: only reset VBUS & ID override for OTG and
+ peripheral ports
+
+USB2_VBUS_ID is shared by all USB2 ports, but tegra186_utmi_phy_init()
+resets VBUS_OVERRIDE and ID_OVERRIDE from the phy_init of every port.
+When the OTG port is already in device mode (tegra-xudc set
+VBUS_OVERRIDE), tegra-xusb's later phy_init of the host-only ports
+clears it, and the gadget never connects; the role does not change
+again, so nothing restores it.
+
+Only reset the override for OTG and peripheral ports, as mainline does
+since commit 55f1a5f7c97c ("phy: tegra: xusb: reset VBUS & ID
+OVERRIDE").
+
+Signed-off-by: Josh Hoffer <jhoffer@anduril.com>
+---
+ drivers/phy/tegra/xusb-tegra186.c | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/phy/tegra/xusb-tegra186.c b/drivers/phy/tegra/xusb-tegra186.c
+index f40c3a5..ed1db79 100644
+--- a/drivers/phy/tegra/xusb-tegra186.c
++++ b/drivers/phy/tegra/xusb-tegra186.c
+@@ -998,12 +998,15 @@ static int tegra186_utmi_phy_init(struct phy *phy)
+ 		return -ENODEV;
+ 	}
+ 
+-	/* reset VBUS&ID OVERRIDE */
+-	reg = padctl_readl(padctl, USB2_VBUS_ID);
+-	reg &= ~VBUS_OVERRIDE;
+-	reg &= ~ID_OVERRIDE(~0);
+-	reg |= ID_OVERRIDE_FLOATING;
+-	padctl_writel(padctl, reg, USB2_VBUS_ID);
++	if (port->mode == USB_DR_MODE_OTG ||
++	    port->mode == USB_DR_MODE_PERIPHERAL) {
++		/* reset VBUS&ID OVERRIDE */
++		reg = padctl_readl(padctl, USB2_VBUS_ID);
++		reg &= ~VBUS_OVERRIDE;
++		reg &= ~ID_OVERRIDE(~0);
++		reg |= ID_OVERRIDE_FLOATING;
++		padctl_writel(padctl, reg, USB2_VBUS_ID);
++	}
+ 
+ 	if (port->supply && port->mode == USB_DR_MODE_HOST) {
+ 		err = regulator_enable(port->supply);
+-- 
+2.50.0
+
