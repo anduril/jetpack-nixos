@@ -9,9 +9,13 @@
 , stdenv
 , ...
 }@args:
+let
+  version = "6.8.12";
+  onboardUsbHubFixVersion = "6.11";
+in
 buildLinux (args // {
   # See Makefile in kernel source root for VERSION/PATCHLEVEL/SUBLEVEL.
-  version = "6.8.12";
+  inherit version;
   extraMeta.branch = "6.8";
 
   defconfig = "defconfig";
@@ -49,7 +53,10 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
-  ] ++ kernelPatches;
+  ] ++ lib.optional (lib.versionOlder (argsOverride.version or version) onboardUsbHubFixVersion) {
+    name = "usb: misc: onboard_usb_hub: Match only devices with a DT node";
+    patch = ./onboard-usb-hub-match-dt-node.patch;
+  } ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
     # Override the default CMA_SIZE_MBYTES=32M setting in common-config.nix with the default from tegra_defconfig
