@@ -42,6 +42,23 @@ let
   releaseDirectory = if l4tMajorMinorPatchVersion == "36.5.2" then "releases" else "release";
   bspUrl =
     "https://developer.download.nvidia.com/embedded/L4T/r${versions.major l4tMajorMinorPatchVersion}_Release_v${versions.minor l4tMajorMinorPatchVersion}.${versions.patch l4tMajorMinorPatchVersion}/${releaseDirectory}/Jetson_Linux_R${l4tMajorMinorPatchVersion}_aarch64.tbz2";
+
+  kernelArgs = final.lib.optionalAttrs (l4tOlder "38" && versionAtLeast final.lib.trivial.release "26.11") {
+    buildLinux = final.callPackage (final.path + "/pkgs/os-specific/linux/kernel/generic.nix") {
+      callPackage = path: args:
+        let package = final.callPackage path args;
+        in if baseNameOf (toString path) == "build.nix" then
+          kernelArgs: (package kernelArgs).overrideAttrs (old: {
+            patches = map
+              (patch:
+                if final.lib.hasSuffix "randstruct-provide-seed-5.19.patch" (toString patch)
+                then ./pkgs/kernels/randstruct-provide-seed.patch
+                else patch)
+              old.patches;
+          })
+        else package;
+    };
+  };
 in
 makeScope final.newScope (self: {
   inherit (sourceInfo) debs gitRepos;
@@ -160,10 +177,10 @@ makeScope final.newScope (self: {
       nvidia-display-driver = final.callPackage ./pkgs/kernels/r${l4tMajorVersion}/display-driver.nix { inherit (self) gitRepos l4tMajorMinorPatchVersion; };
     };
 
-  kernel = self.callPackage ./pkgs/kernels/r${l4tMajorVersion} { kernelPatches = [ ]; };
+  kernel = self.callPackage ./pkgs/kernels/r${l4tMajorVersion} ({ kernelPatches = [ ]; } // kernelArgs);
   kernelPackages = final.linuxPackagesFor self.kernel;
 
-  rtkernel = self.callPackage ./pkgs/kernels/r${l4tMajorVersion} { kernelPatches = [ ]; realtime = true; };
+  rtkernel = self.callPackage ./pkgs/kernels/r${l4tMajorVersion} ({ kernelPatches = [ ]; realtime = true; } // kernelArgs);
   rtkernelPackages = final.linuxPackagesFor self.rtkernel;
 
   nxJetsonBenchmarks = self.callPackage ./pkgs/jetson-benchmarks {

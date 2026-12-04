@@ -1,5 +1,6 @@
 { lib
 , applyPatches
+, fetchpatch
 , realtime ? false
 , kernelPatches ? [ ]
 , structuredExtraConfig ? { }
@@ -53,10 +54,13 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
-  ] ++ lib.optional (lib.versionOlder (argsOverride.version or version) onboardUsbHubFixVersion) {
+  ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
+    (import ../tools-128bit-types.nix { inherit fetchpatch; })
+  ++ lib.optional (lib.versionOlder (argsOverride.version or version) onboardUsbHubFixVersion) {
     name = "usb: misc: onboard_usb_hub: Match only devices with a DT node";
     patch = ./onboard-usb-hub-match-dt-node.patch;
-  } ++ kernelPatches;
+  }
+  ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
     # Override the default CMA_SIZE_MBYTES=32M setting in common-config.nix with the default from tegra_defconfig
