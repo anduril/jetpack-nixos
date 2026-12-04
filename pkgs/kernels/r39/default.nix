@@ -10,9 +10,13 @@
 , stdenv
 , ...
 }@args:
+let
+  version = "6.8.12";
+  onboardUsbHubFixVersion = "6.11";
+in
 buildLinux (args // {
   # See Makefile in kernel source root for VERSION/PATCHLEVEL/SUBLEVEL.
-  version = "6.8.12";
+  inherit version;
   extraMeta.branch = "6.8";
 
   defconfig = "defconfig";
@@ -52,6 +56,10 @@ buildLinux (args // {
     }
   ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
+  ++ lib.optional (lib.versionOlder (argsOverride.version or version) onboardUsbHubFixVersion) {
+    name = "usb: misc: onboard_usb_hub: Match only devices with a DT node";
+    patch = ./onboard-usb-hub-match-dt-node.patch;
+  }
   ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
