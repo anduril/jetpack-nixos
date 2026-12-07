@@ -1,9 +1,17 @@
 {
   "cves": {
+    "CVE-2021-47658": {
+      "commit": "222cebd995cdf11fe0d502749560f65e64990e55",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 222cebd995cd: drm/amd/pm: fix a potential gpu_metrics_table memory leak"
+    },
     "CVE-2023-53248": {
       "commit": "79ea9eb723b7d38e427e734d97f0e62596ba1389",
       "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 79ea9eb723b7 (upstream 187916e6ed9d): Revert \"drm/amdgpu: install stub fence into potential unused fence pointers\"",
       "upstream_commit": "187916e6ed9d0c3b3abc27429f7a5f8c936bd1f0"
+    },
+    "CVE-2023-54157": {
+      "commit": "015ac18be7de25d17d6e5f1643cb3b60bfbe859e",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 015ac18be7de: binder: fix UAF of alloc->vma in race with munmap()"
     },
     "CVE-2024-26795": {
       "commit": "8af1c121b0102041809bc137ec600d1865eaeedd",

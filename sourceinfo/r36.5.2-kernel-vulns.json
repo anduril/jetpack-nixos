@@ -1,5 +1,69 @@
 {
   "cves": {
+    "CVE-2020-12351": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1020.20 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2020-12351)",
+      "ubuntu_fixed_version": "5.15.0-1020.20"
+    },
+    "CVE-2020-12352": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1020.20 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2020-12352)",
+      "ubuntu_fixed_version": "5.15.0-1020.20"
+    },
+    "CVE-2020-24490": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1020.20 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2020-24490)",
+      "ubuntu_fixed_version": "5.15.0-1020.20"
+    },
+    "CVE-2021-47658": {
+      "commit": "f9d6b33616007202ea90ea97bde0bc8318bb888a",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit f9d6b3361600: drm/amd/pm: fix a potential gpu_metrics_table memory leak"
+    },
+    "CVE-2022-0995": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1023.23 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-0995)",
+      "ubuntu_fixed_version": "5.15.0-1023.23"
+    },
+    "CVE-2022-36402": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-36402)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2022-38096": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-38096)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2022-40982": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-40982)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2022-4269": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-4269)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2022-45884": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-45884)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2022-45886": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-45886)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2022-45887": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-45887)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2022-45919": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-45919)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2022-48425": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-48425)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2022-48502": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-48502)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2022-49267": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1042.42 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2022-49267)",
+      "ubuntu_fixed_version": "5.15.0-1042.42"
+    },
     "CVE-2022-49390": {
       "commit": "a7987f535ded4b08202204af8b3336ef6706c34e",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit a7987f535ded (upstream 196a888ca657): macsec: fix UAF bug for real_dev",
@@ -14,10 +78,534 @@
       "commit": "b2e8a4dfc298a4b4393cbed4c439a80358e0ddf4",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit b2e8a4dfc298: drm/i915/selftests: fix subtraction overflow bug"
     },
+    "CVE-2022-50230": {
+      "commit": "0629c791486225db8269ca90ca115cc851e3fb78",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 0629c7914862: arm64: set UXN on swapper page tables"
+    },
     "CVE-2022-50707": {
       "commit": "51de6c99944716e2924661d430053adda5a1ce17",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 51de6c999447 (upstream b1d65f717cd6): virtio-crypto: fix memory leak in virtio_crypto_alg_skcipher_close_session()",
       "upstream_commit": "b1d65f717cd6305a396a8738e022c6f7c65cfbe8"
+    },
+    "CVE-2023-0597": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-0597)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-1192": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1192)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-1194": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1194)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-1206": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1206)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-1611": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1611)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-1855": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1855)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-1989": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1989)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-1990": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-1990)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-2002": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2002)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-20569": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-20569)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2023-20588": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-20588)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-20593": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-20593)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-2124": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2124)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-21255": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-21255)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-21400": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-21400)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-2156": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2156)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-2163": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2163)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-2194": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2194)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-2235": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2235)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-2269": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2269)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-22995": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-22995)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-23000": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-23000)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-23004": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-23004)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-24023": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-24023)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-25775": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-25775)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-2640": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1047.47 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2640)",
+      "ubuntu_fixed_version": "5.15.0-1047.47"
+    },
+    "CVE-2023-28466": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-28466)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-2898": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-2898)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-30772": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-30772)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-3090": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3090)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-31083": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-31083)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-31084": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-31084)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-31085": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-31085)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-31248": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-31248)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-3141": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3141)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-3212": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3212)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-32247": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32247)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-32248": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32248)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-32250": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32250)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-32251": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32251)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-32252": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32252)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-32253": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32253)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-32254": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32254)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-32255": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32255)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-32256": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32256)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-32257": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32257)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-32258": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32258)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-32629": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1047.47 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-32629)",
+      "ubuntu_fixed_version": "5.15.0-1047.47"
+    },
+    "CVE-2023-3268": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3268)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-33203": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-33203)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-33288": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-33288)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-3338": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3338)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-3389": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3389)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-3390": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3390)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-34256": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-34256)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-34319": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-34319)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-34324": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-34324)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-3439": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3439)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-35001": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35001)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-35788": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35788)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-35823": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35823)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-35824": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35824)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-35827": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35827)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-35828": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35828)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-35829": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-35829)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-3609": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3609)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-3610": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3610)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-3611": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3611)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-37453": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-37453)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-3772": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3772)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-3773": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3773)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-3776": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3776)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-3777": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3777)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-38426": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38426)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-38427": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38427)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-38428": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38428)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-38429": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38429)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-38430": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38430)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-38431": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38431)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-38432": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-38432)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-3863": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-3863)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-39176": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39176)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-39179": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39179)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-39180": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39180)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-39189": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39189)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-39192": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39192)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-39193": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39193)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-39194": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39194)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-39197": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39197)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-39198": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-39198)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-4004": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4004)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-4015": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4015)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-40283": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-40283)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4132": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4132)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4134": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4134)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-4147": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4147)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2023-4155": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4155)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4206": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4206)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4207": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4207)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4208": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4208)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4244": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4244)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-4273": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4273)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-42752": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-42752)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-42753": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-42753)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-42754": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-42754)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-42755": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-42755)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-44466": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-44466)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-4458": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4458)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-4569": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4569)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-45862": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-45862)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-45871": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-45871)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-4622": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4622)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-4623": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4623)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-46343": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-46343)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-46813": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-46813)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-46838": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-46838)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-46862": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-46862)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-47233": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-47233)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2023-4921": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-4921)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-51042": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-51042)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-51043": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-51043)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2023-5158": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-5158)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-51779": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-51779)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-5178": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-5178)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-51780": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-51780)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-51781": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-51781)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-51782": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-51782)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-5197": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1006.6 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-5197)",
+      "ubuntu_fixed_version": "5.15.0-1006.6"
+    },
+    "CVE-2023-52340": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-52340)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-52429": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-52429)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
     },
     "CVE-2023-52532": {
       "commit": "978e117bcfd5668493f8e4377750f9c6923269c3",
@@ -44,15 +632,243 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit a64c1a2585bf (upstream b3cb7a830a24): net: atlantic: eliminate double free in error handling logic",
       "upstream_commit": "b3cb7a830a24527877b0bc900b9bd74a96aea928"
     },
+    "CVE-2023-52759": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-52759)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
     "CVE-2023-53074": {
       "commit": "aedfcd21c1bdfac3dbb15041d3a1850a8aaa111a",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit aedfcd21c1bd (upstream 23f4a2d29ba5): drm/amdgpu: fix ttm_bo calltrace warning in psp_hw_fini",
       "upstream_commit": "23f4a2d29ba57bf88095f817de5809d427fcbe7e"
     },
+    "CVE-2023-53137": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-53137)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2023-53183": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-53183)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-53779": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-53779)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
     "CVE-2023-54013": {
       "commit": "12d145fa8a995d2fb0546ff2ecea3d5ae5c607eb",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 12d145fa8a99 (upstream af42269c3523): Revert \"interconnect: Fix locking for runpm vs reclaim\"",
       "upstream_commit": "af42269c3523492d71ebbe11fefae2653e9cdc78"
+    },
+    "CVE-2023-54103": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-54103)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-5717": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-5717)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-6039": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6039)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-6040": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1008.8 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6040)",
+      "ubuntu_fixed_version": "5.15.0-1008.8"
+    },
+    "CVE-2023-6121": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6121)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-6176": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6176)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-6270": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6270)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2023-6356": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6356)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-6535": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6535)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-6536": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6536)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2023-6546": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6546)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2023-6606": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1008.8 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6606)",
+      "ubuntu_fixed_version": "5.15.0-1008.8"
+    },
+    "CVE-2023-6622": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6622)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-6817": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1008.8 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6817)",
+      "ubuntu_fixed_version": "5.15.0-1008.8"
+    },
+    "CVE-2023-6915": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6915)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2023-6931": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1008.8 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6931)",
+      "ubuntu_fixed_version": "5.15.0-1008.8"
+    },
+    "CVE-2023-6932": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1008.8 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-6932)",
+      "ubuntu_fixed_version": "5.15.0-1008.8"
+    },
+    "CVE-2023-7042": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-7042)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2023-7192": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1002.2 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2023-7192)",
+      "ubuntu_fixed_version": "5.15.0-1002.2"
+    },
+    "CVE-2024-0193": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1008.8 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0193)",
+      "ubuntu_fixed_version": "5.15.0-1008.8"
+    },
+    "CVE-2024-0340": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0340)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-0565": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0565)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2024-0607": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0607)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-0639": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1005.5 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0639)",
+      "ubuntu_fixed_version": "5.15.0-1005.5"
+    },
+    "CVE-2024-0641": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0641)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2024-0646": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0646)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2024-0775": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0775)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2024-0841": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-0841)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-1085": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-1085)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-1086": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-1086)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-1151": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-1151)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-21823": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-21823)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-2201": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-2201)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-22099": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-22099)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-22386": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1009.9 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-22386)",
+      "ubuntu_fixed_version": "5.15.0-1009.9"
+    },
+    "CVE-2024-22705": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-22705)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-23196": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1007.7 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-23196)",
+      "ubuntu_fixed_version": "5.15.0-1007.7"
+    },
+    "CVE-2024-23307": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-23307)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-23848": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1016.16 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-23848)",
+      "ubuntu_fixed_version": "5.15.0-1016.16"
+    },
+    "CVE-2024-23849": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-23849)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-23850": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-23850)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-23851": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-23851)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-24855": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24855)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-24856": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1004.4 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24856)",
+      "ubuntu_fixed_version": "5.15.0-1004.4"
+    },
+    "CVE-2024-24857": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24857)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-24858": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24858)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-24859": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24859)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-24860": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1012.12 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24860)",
+      "ubuntu_fixed_version": "5.15.0-1012.12"
+    },
+    "CVE-2024-24861": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-24861)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-25739": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-25739)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-25741": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1016.16 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-25741)",
+      "ubuntu_fixed_version": "5.15.0-1016.16"
+    },
+    "CVE-2024-25742": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-25742)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
+    "CVE-2024-25744": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1020.20 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-25744)",
+      "ubuntu_fixed_version": "5.15.0-1020.20"
     },
     "CVE-2024-26607": {
       "commit": "9353cd08f9a374a810fa1e10c15190e554742954",
@@ -133,20 +949,32 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit ca4cee7da712 (upstream 0958b33ef5a0): Revert \"tracing/trigger: Fix to return error if failed to alloc snapshot\"",
       "upstream_commit": "0958b33ef5a04ed91f61cef4760ac412080c4e08"
     },
+    "CVE-2024-26929": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-26929)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
     "CVE-2024-26947": {
       "commit": "65c32478807e56cab5fe5c87d9676b843ffd374f",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 65c32478807e (upstream 0c66c6f4e21c): ARM: 9359/1: flush: check if the folio is reserved for no-mapping addresses",
       "upstream_commit": "0c66c6f4e21cb22220cbd8821c5c73fc157d20dc"
     },
+    "CVE-2024-26972": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1015.15 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-26972)",
+      "ubuntu_fixed_version": "5.15.0-1015.15"
+    },
     "CVE-2024-27012": {
-      "commit": "08950d766e8bba27387454f31ee075dfc5a3049e",
-      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 08950d766e8b (upstream e79b47a8615d): netfilter: nf_tables: restore set elements when delete set fails",
-      "upstream_commit": "e79b47a8615d42c68aaeb68971593333667382ed"
+      "commit": "27504b8fb7b89a613100205fe49b9b4fa9444a8b",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 27504b8fb7b8 (upstream e79b47a8615d): UBUNTU: SAUCE: netfilter: nf_tables: Fix EBUSY on deleting unreferenced chain",
+      "upstream_commit": "e79b47a8615d"
     },
     "CVE-2024-27407": {
       "commit": "b7cb3aaca1330bec605344a2c84771135b3204c3",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit b7cb3aaca133 (upstream 652cfeb43d6b): fs/ntfs3: Fixed overflow check in mi_enum_attr()",
       "upstream_commit": "652cfeb43d6b9aba5c7c4902bed7a7340df131fb"
+    },
+    "CVE-2024-28956": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1030.30 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-28956)",
+      "ubuntu_fixed_version": "5.15.0-1030.30"
     },
     "CVE-2024-35862": {
       "commit": "48d8ae2531c96afc4e512420874bdc39e8783773",
@@ -218,6 +1046,10 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 08e16dd289ca (upstream 0090d6e1b210): btrfs: zoned: fix use-after-free due to race with dev replace",
       "upstream_commit": "0090d6e1b210551e63cf43958dc7a1ec942cdde9"
     },
+    "CVE-2024-39501": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1016.16 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-39501)",
+      "ubuntu_fixed_version": "5.15.0-1016.16"
+    },
     "CVE-2024-40910": {
       "commit": "1888b3e44b0bef3f199b77e0a4e3d06b99293c74",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 1888b3e44b0b (upstream 3c34fb0bd4a4): ax25: Fix refcount imbalance on inbound connections",
@@ -252,6 +1084,10 @@
       "commit": "a658a1ea9112b66cf8a038f790ab1d54b2e9fef7",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit a658a1ea9112 (upstream 35264909e9d1): gfs2: Fix NULL pointer dereference in gfs2_log_flush",
       "upstream_commit": "35264909e9d1973ab9aaa2a1b07cda70f12bb828"
+    },
+    "CVE-2024-42130": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1016.16 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-42130)",
+      "ubuntu_fixed_version": "5.15.0-1016.16"
     },
     "CVE-2024-42156": {
       "commit": "29936d3d3ebdd4d5d0cb8560d3164089729f4727",
@@ -292,6 +1128,10 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit c9333bf58635 (upstream 2a97388a807b): ELF: fix kernel.randomize_va_space double read",
       "upstream_commit": "2a97388a807b6ab5538aa8f8537b2463c6988bd2"
     },
+    "CVE-2024-47672": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1020.20 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-47672)",
+      "ubuntu_fixed_version": "5.15.0-1020.20"
+    },
     "CVE-2024-47691": {
       "commit": "66cfc07665fc663cc2238cd363d8d0c4f742bef6",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 66cfc07665fc (upstream c7f114d864ac): f2fs: fix to avoid use-after-free in f2fs_stop_gc_thread()",
@@ -301,6 +1141,10 @@
       "commit": "7cd071820e681e456564b05ccd2c13de4079f0ef",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 7cd071820e68 (upstream 95cdd538e0e5): fbdev: efifb: Register sysfs groups through driver core",
       "upstream_commit": "95cdd538e0e5677efbdf8aade04ec098ab98f457"
+    },
+    "CVE-2024-49995": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1020.20 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-49995)",
+      "ubuntu_fixed_version": "5.15.0-1020.20"
     },
     "CVE-2024-50060": {
       "commit": "e8ad8f8ef99dc2412f3bc002ac73453db598b546",
@@ -372,6 +1216,10 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 93f9edd4a240 (upstream 9ad86d377ef4): can: hi311x: hi3110_can_ist(): fix potential use-after-free",
       "upstream_commit": "9ad86d377ef4a19c75a9c639964879a5b25a433b"
     },
+    "CVE-2024-56781": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1021.21 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-56781)",
+      "ubuntu_fixed_version": "5.15.0-1021.21"
+    },
     "CVE-2024-57798": {
       "commit": "defe5897e4417b4c406ffa8a7e77a3b4e4795e94",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit defe5897e441 (upstream e54b00086f74): drm/dp_mst: Ensure mst_primary pointer is valid in drm_dp_mst_handle_up_req()",
@@ -381,6 +1229,14 @@
       "commit": "17bd9b1af81e26ae4e2b07e106c4846ae0520eea",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 17bd9b1af81e (upstream 41532b785e9d): tls: separate no-async decryption request handling from async",
       "upstream_commit": "41532b785e9d79636b3815a64ddf6a096647d011"
+    },
+    "CVE-2024-8805": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1028.28 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2024-8805)",
+      "ubuntu_fixed_version": "5.15.0-1028.28"
+    },
+    "CVE-2025-0927": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1021.21 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2025-0927)",
+      "ubuntu_fixed_version": "5.15.0-1021.21"
     },
     "CVE-2025-21780": {
       "commit": "f46495ce5a844f4cb456295f7c31dc1fabe994bd",
@@ -397,6 +1253,10 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 3757d7661321 (upstream abc7b3f1f056): RDMA/mlx5: Fix a WARN during dereg_mr for DM type",
       "upstream_commit": "abc7b3f1f056d69a8f11d6dceecc0c9549ace770"
     },
+    "CVE-2025-2312": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1028.28 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2025-2312)",
+      "ubuntu_fixed_version": "5.15.0-1028.28"
+    },
     "CVE-2025-37750": {
       "commit": "7b1b66cdced2f7da0ee576a3a2d72ebe10c4bfe9",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 7b1b66cdced2 (upstream 9502dd5c7029): smb: client: fix UAF in decryption with multichannel",
@@ -411,6 +1271,10 @@
       "commit": "00bd30e646819469ffdc6a61f4ebd79e5c038cee",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 00bd30e64681 (upstream 7544f3f5b0b5): bridge: mcast: Fix use-after-free during router port configuration",
       "upstream_commit": "7544f3f5b0b58c396f374d060898b5939da31709"
+    },
+    "CVE-2025-38553": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1038.38 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2025-38553)",
+      "ubuntu_fixed_version": "5.15.0-1038.38"
     },
     "CVE-2025-38561": {
       "commit": "9ff315fa980215b7a544c6d48c44634e937bb421",
@@ -442,6 +1306,14 @@
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 45354bc92205 (upstream f8db6475a836): macvlan: fix error recovery in macvlan_common_newlink()",
       "upstream_commit": "f8db6475a83649689c087a8f52486fcc53e627e9"
     },
+    "CVE-2026-23268": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1044.44 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2026-23268)",
+      "ubuntu_fixed_version": "5.15.0-1044.44"
+    },
+    "CVE-2026-23269": {
+      "commit": "206860655947933367cd75ba44d5fd830f55d65b",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 206860655947: apparmor: validate DFA start states are in bounds in unpack_pdb"
+    },
     "CVE-2026-23273": {
       "commit": "635fa9aafc765f68caf1f0c78f08e4f27b1adcad",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 635fa9aafc76 (upstream e3f000f0dee1): macvlan: observe an RCU grace period in macvlan_common_newlink() error path",
@@ -456,6 +1328,42 @@
       "commit": "e05b371a906e4607b9ce376de812d69eb524cd26",
       "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit e05b371a906e (upstream 9df95785d3d8): netfilter: nft_set_pipapo: split gc into unlink and reclaim phase",
       "upstream_commit": "9df95785d3d8302f7c066050117b04cd3c2048c2"
+    },
+    "CVE-2026-23403": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1044.44 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2026-23403)",
+      "ubuntu_fixed_version": "5.15.0-1044.44"
+    },
+    "CVE-2026-23404": {
+      "commit": "d95e42bb902bdb8100e00f3966a6df531df11f8e",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit d95e42bb902b: apparmor: replace recursive profile removal with iterative approach"
+    },
+    "CVE-2026-23405": {
+      "commit": "dbcdbc5916417143742259bc94a3b79737fea076",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit dbcdbc591641: apparmor: fix: limit the number of levels of policy namespaces"
+    },
+    "CVE-2026-23406": {
+      "commit": "b5bb048be101d11590b2791ad86c8ac9bb7714b6",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit b5bb048be101: apparmor: fix side-effect bug in match_char() macro usage"
+    },
+    "CVE-2026-23407": {
+      "commit": "0d9a96159ee90fe289f15136ee09bf2025fc7e75",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit 0d9a96159ee9: apparmor: fix missing bounds check on DEFAULT table in verify_dfa()"
+    },
+    "CVE-2026-23408": {
+      "detail": "Fixed in Ubuntu jammy linux-nvidia-tegra-igx 5.15.0-1044.44 (L4T r36.5.2 is based on 5.15.0-1050.50, https://ubuntu.com/security/CVE-2026-23408)",
+      "ubuntu_fixed_version": "5.15.0-1044.44"
+    },
+    "CVE-2026-23409": {
+      "commit": "ec76d282cf116e8d4698ccfe39e04ad3a1dda28e",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit ec76d282cf11: apparmor: fix differential encoding verification"
+    },
+    "CVE-2026-23410": {
+      "commit": "a3c1d8697175420951f73dc4b7f075704633add1",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit a3c1d8697175: apparmor: fix race on rawdata dereference"
+    },
+    "CVE-2026-23411": {
+      "commit": "e5e4abfd6faf339e36a86455f5f8ee31ce474007",
+      "detail": "Backported in NVIDIA L4T r36.5.2 kernel commit e5e4abfd6faf: apparmor: fix race between freeing data and fs accessing it"
     },
     "CVE-2026-31419": {
       "commit": "aeac8caa8ef936c7e5865dbe34915b0755c60f1a",
