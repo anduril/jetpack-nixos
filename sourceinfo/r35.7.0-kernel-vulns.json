@@ -1,0 +1,128 @@
+{
+  "cves": {
+    "CVE-2023-53248": {
+      "commit": "79ea9eb723b7d38e427e734d97f0e62596ba1389",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 79ea9eb723b7 (upstream 187916e6ed9d): Revert \"drm/amdgpu: install stub fence into potential unused fence pointers\"",
+      "upstream_commit": "187916e6ed9d0c3b3abc27429f7a5f8c936bd1f0"
+    },
+    "CVE-2024-26795": {
+      "commit": "8af1c121b0102041809bc137ec600d1865eaeedd",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 8af1c121b010 (upstream a11dd49dcb93): riscv: Sparse-Memory/vmemmap out-of-bounds fix",
+      "upstream_commit": "a11dd49dcb9376776193e15641f84fcc1e5980c9"
+    },
+    "CVE-2024-26885": {
+      "commit": "225da02acdc97af01b6bc6ce1a3e5362bf01d3fb",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 225da02acdc9 (upstream 281d464a34f5): bpf: Fix DEVMAP_HASH overflow check on 32-bit arches",
+      "upstream_commit": "281d464a34f540de166cee74b723e97ac2515ec3"
+    },
+    "CVE-2024-26920": {
+      "commit": "26ebeffff238488466fa578be3b35b8a46e69906",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 26ebeffff238 (upstream 0958b33ef5a0): Revert \"tracing/trigger: Fix to return error if failed to alloc snapshot\"",
+      "upstream_commit": "0958b33ef5a04ed91f61cef4760ac412080c4e08"
+    },
+    "CVE-2024-36971": {
+      "commit": "23f25e2f80400ad64aa87cc42bbbdadb3b815ff1",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 23f25e2f8040 (upstream 92f1655aa2b2): net: fix __dst_negative_advice() race",
+      "upstream_commit": "92f1655aa2b2294d0b49925f3b875a634bd3b59e"
+    },
+    "CVE-2024-36978": {
+      "commit": "b63e83267b221b4c74566d679ccbd1e1292939a4",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit b63e83267b22 (upstream affc18fdc694): UPSTREAM: net: sched: sch_multiq: fix possible OOB write in multiq_tune()",
+      "upstream_commit": "affc18fdc694190ca7575b9a86632a73b9fe043d"
+    },
+    "CVE-2024-46740": {
+      "commit": "36a5898ddc0838dd2f41211a468aa1c2962ae424",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 36a5898ddc08 (upstream 4df153652cc4): UPSTREAM: binder: fix UAF caused by offsets overwrite",
+      "upstream_commit": "4df153652cc46545722879415937582028c18af5"
+    },
+    "CVE-2024-50264": {
+      "commit": "5068b5ae67ab4fcd061760b58d9f0b24f860f8b3",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 5068b5ae67ab (upstream 6ca575374dd9): UPSTREAM: vsock/virtio: Initialization of the dangling pointer occurring in vsk->trans",
+      "upstream_commit": "6ca575374dd9a507cdd16dfa0e78c2e9e20bd05f"
+    },
+    "CVE-2024-50302": {
+      "commit": "2f9d4f2c6ce63d283e3cb2ee5d109b0f4ff1082d",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 2f9d4f2c6ce6 (upstream 177f25d1292c): UPSTREAM: HID: core: zero-initialize the report buffer",
+      "upstream_commit": "177f25d1292c7e16e1199b39c85480f7f8815552"
+    },
+    "CVE-2024-53104": {
+      "commit": "0ad47e58e7cd0a7c105af8c219c27c3860a3098c",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 0ad47e58e7cd (upstream ecf2b43018da): UPSTREAM: media: uvcvideo: Skip parsing frames of type UVC_VS_UNDEFINED in uvc_parse_format",
+      "upstream_commit": "ecf2b43018da9579842c774b7f35dbe11b5c38dd"
+    },
+    "CVE-2024-53150": {
+      "commit": "1868cca808cad561d1f263a506b34f1f1a3d8ef8",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 1868cca808ca (upstream a3dd4d63eeb4): UPSTREAM: ALSA: usb-audio: Fix out of bounds reads when finding clock sources",
+      "upstream_commit": "a3dd4d63eeb452cfb064a13862fb376ab108f6a6"
+    },
+    "CVE-2024-53197": {
+      "commit": "9a84b7af4e33acda4d8a391c8fb2eaef46ed1c6c",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 9a84b7af4e33 (upstream b909df18ce2a): UPSTREAM: ALSA: usb-audio: Fix potential out-of-bound accesses for Extigy and Mbox devices",
+      "upstream_commit": "b909df18ce2a998afef81d58bbd1a05dc0788c40"
+    },
+    "CVE-2025-38352": {
+      "commit": "907d45e3a979257a143ea474aa6bf3d7a471ea43",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 907d45e3a979 (upstream f90fff1e152d): UPSTREAM: posix-cpu-timers: fix race between handle_posix_cpu_timers() and posix_cpu_timer_del()",
+      "upstream_commit": "f90fff1e152dedf52b932240ebbd670d83330eca"
+    },
+    "CVE-2026-23268": {
+      "commit": "d52f54808a0e98f5b3adb088a9f9c24f72e49d28",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit d52f54808a0e (upstream 6601e13e8284): apparmor: fix unprivileged local user can do privileged policy management",
+      "upstream_commit": "6601e13e82841879406bf9f369032656f441a425"
+    },
+    "CVE-2026-23269": {
+      "commit": "ae9b713004112e0b135f21112c735eca9a3d88dd",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit ae9b71300411 (upstream 9063d7e2615f): apparmor: validate DFA start states are in bounds in unpack_pdb",
+      "upstream_commit": "9063d7e2615f4a7ab321de6b520e23d370e58816"
+    },
+    "CVE-2026-23403": {
+      "commit": "d3b223e0e3cf47d7db96d26468c3959cd0009e6b",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit d3b223e0e3cf (upstream e38c55d9f834): apparmor: fix memory leak in verify_header",
+      "upstream_commit": "e38c55d9f834e5b848bfed0f5c586aaf45acb825"
+    },
+    "CVE-2026-23404": {
+      "commit": "3867d051ee26e4fb01cc12415acda6facb5a7cdb",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 3867d051ee26 (upstream ab09264660f9): apparmor: replace recursive profile removal with iterative approach",
+      "upstream_commit": "ab09264660f9de5d05d1ef4e225aa447c63a8747"
+    },
+    "CVE-2026-23405": {
+      "commit": "3e40a20c81afcbe2724261f3a56f410ff5f3f41f",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 3e40a20c81af (upstream 306039414932): apparmor: fix: limit the number of levels of policy namespaces",
+      "upstream_commit": "306039414932c80f8420695a24d4fe10c84ccfb2"
+    },
+    "CVE-2026-23406": {
+      "commit": "7859be6a352023c4cf6913c6534040068146f3af",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 7859be6a3520 (upstream 8756b68edae3): apparmor: fix side-effect bug in match_char() macro usage",
+      "upstream_commit": "8756b68edae37ff546c02091989a4ceab3f20abd"
+    },
+    "CVE-2026-23407": {
+      "commit": "c205d5ceb868fd4f27dd8f5acd2cfb59d0077b5a",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit c205d5ceb868 (upstream d352873bbefa): apparmor: fix missing bounds check on DEFAULT table in verify_dfa()",
+      "upstream_commit": "d352873bbefa7eb39995239d0b44ccdf8aaa79a4"
+    },
+    "CVE-2026-23408": {
+      "commit": "f0dcee85bad450880639e0cf3c4db80d3076378c",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit f0dcee85bad4 (upstream 5df0c44e8f5f): apparmor: Fix double free of ns_name in aa_replace_profiles()",
+      "upstream_commit": "5df0c44e8f5f619d3beb871207aded7c78414502"
+    },
+    "CVE-2026-23409": {
+      "commit": "714798ebaae005dacdb1be67a450526e287ce672",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 714798ebaae0 (upstream 39440b137546): apparmor: fix differential encoding verification",
+      "upstream_commit": "39440b137546a3aa383cfdabc605fb73811b6093"
+    },
+    "CVE-2026-23410": {
+      "commit": "52ba9670a1db6d5dca51abd7df087fbf5e4b04bd",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit 52ba9670a1db (upstream a0b7091c4de4): apparmor: fix race on rawdata dereference",
+      "upstream_commit": "a0b7091c4de45a7325c8780e6934a894f92ac86b"
+    },
+    "CVE-2026-23411": {
+      "commit": "c559e360faeb2ec1677c2595a8ae7ead835fb1c2",
+      "detail": "Backported in NVIDIA L4T r35.7.0 kernel commit c559e360faeb (upstream 8e135b8aee5a): apparmor: fix race between freeing data and fs accessing it",
+      "upstream_commit": "8e135b8aee5a06c52a4347a5a6d51223c6f36ba3"
+    }
+  },
+  "kernel_version": "5.10.216",
+  "l4t": "r35.7.0",
+  "repo": "kernel/kernel-5.10",
+  "rev": "c559e360faeb2ec1677c2595a8ae7ead835fb1c2"
+}
