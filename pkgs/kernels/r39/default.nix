@@ -50,6 +50,10 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
+    {
+      name = "usb: misc: onboard_usb_hub: Match only devices with a DT node";
+      patch = ./onboard-usb-hub-match-dt-node.patch;
+    }
   ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
   ++ kernelPatches;

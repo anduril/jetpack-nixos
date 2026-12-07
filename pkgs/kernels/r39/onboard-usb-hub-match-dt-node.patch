@@ -1,0 +1,59 @@
+From c456c5763da4042348040e2ad727f10f7ac17982 Mon Sep 17 00:00:00 2001
+From: Matthias Kaehlcke <mka@chromium.org>
+Date: Wed, 12 Jun 2024 18:04:48 +0000
+Subject: [PATCH] usb: misc: onboard_usb_dev: Add match function
+
+Add a match function for the onboard_usb_dev driver. Primary
+matching is still done through the VID:PID pair, as usual for
+USB devices. The new match function checks in addition whether
+the device has a device tree node, which is a needed for using
+the onboard_usb_dev driver.
+
+Remove the check for a device tree node from _probe(), the new
+match functions prevents devices without DT node from probing.
+
+Signed-off-by: Matthias Kaehlcke <mka@chromium.org>
+Tested-by: Jameson Thies <jthies@google.com>
+Reviewed-by: Jameson Thies <jthies@google.com>
+Link: https://lore.kernel.org/r/20240612180448.1.I805556c176c626872c15ce001f0e8198e1f95ae1@changeid
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+
+Backport notes:
+  Adapted to JetPack r39 (Linux 6.8.12), which still uses
+  onboard_usb_hub.c rather than onboard_usb_dev.c. Apply the same
+  device-tree match check to the older driver without pulling in
+  the upstream driver rename.
+
+--- a/drivers/usb/misc/onboard_usb_hub.c
++++ b/drivers/usb/misc/onboard_usb_hub.c
+@@ -412,16 +412,17 @@ static struct onboard_hub *_find_onboard_hub(struct device *dev)
+ 	return hub;
+ }
+ 
++static bool onboard_hub_usbdev_match(struct usb_device *udev)
++{
++	return !!udev->dev.of_node;
++}
++
+ static int onboard_hub_usbdev_probe(struct usb_device *udev)
+ {
+ 	struct device *dev = &udev->dev;
+ 	struct onboard_hub *hub;
+ 	int err;
+ 
+-	/* ignore supported hubs without device tree node */
+-	if (!dev->of_node)
+-		return -ENODEV;
+-
+ 	hub = _find_onboard_hub(dev);
+ 	if (IS_ERR(hub))
+ 		return PTR_ERR(hub);
+@@ -468,6 +469,7 @@ MODULE_DEVICE_TABLE(usb, onboard_hub_id_table);
+ 
+ static struct usb_device_driver onboard_hub_usbdev_driver = {
+ 	.name = "onboard-usb-hub",
++	.match = onboard_hub_usbdev_match,
+ 	.probe = onboard_hub_usbdev_probe,
+ 	.disconnect = onboard_hub_usbdev_disconnect,
+ 	.generic_subclass = 1,
