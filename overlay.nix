@@ -15,16 +15,6 @@ in
       cudaDriverMajorMinorVersion = null;
 
       bspHash = "sha256-AsMg7RlVLT3jjQDWP+oiNVZloqVi3YTL9GuG6dnJviQ=";
-      bspPostPatch =
-        let
-          overlay_mb1bct = final.fetchzip {
-            url = "https://developer.nvidia.com/downloads/embedded/L4T/overlay_mb1bct_35.x.tbz2";
-            sha256 = "sha256-Ar1RfCzxwhK8rRmy0Bh/c38d60BZ9YlNbuzfwlDQ2Hg=";
-          };
-        in
-        ''
-          cp -r ${overlay_mb1bct}/* .
-        '';
     }
     final
     prev;
@@ -41,15 +31,16 @@ in
       cudaDriverMajorMinorVersion = "540.5.0";
 
       bspHash = "sha256-dSMmJkxeFoJtMESnjlmuBhCUZ9N3BRQ7lOZkyRpHH0c=";
+      # Fixes intermittent boot failures on Orin Nano/NX (PCIe init on power cycle/reboot)
       bspPostPatch =
         let
-          overlay_mb1bct = final.fetchzip {
-            url = "https://developer.nvidia.com/downloads/embedded/L4T/overlay_mb1bct_36.x.tbz2";
-            sha256 = "sha256-WdYH5Aoo3JaN7L+dOjTDJDXoyLrWR7tzQBebMIb/KRQ=";
+          overlay_pcie = final.fetchzip {
+            url = "https://developer.nvidia.com/downloads/embedded/l4t/overlay/overlay_pcie.tbz2";
+            sha256 = "sha256-qr+CRWxj9aTHWYaRXzd7uSnhNpOHvYECvuv99imdiRM=";
           };
         in
         ''
-          cp -r ${overlay_mb1bct}/* .
+          cp -r ${overlay_pcie}/Linux_for_Tegra/* .
         '';
     }
     final
