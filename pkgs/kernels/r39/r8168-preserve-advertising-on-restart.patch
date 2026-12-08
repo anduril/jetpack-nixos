@@ -1,0 +1,130 @@
+Subject: [PATCH] r8168: preserve normal link advertisement on restart
+
+The Wake-on-LAN shutdown path reduces the copper PHY advertisement to
+the lowest mutually supported link mode. On Jetson Orin NX, the
+Realtek UEFI driver can inherit that state after a warm restart. The
+link can negotiate at 10 Mb/s half duplex and UEFI network boot can
+fail.
+
+Pass the restart state from the PCI shutdown callback to the shared
+teardown code. On restart, skip the Wake-on-LAN speed reduction for
+copper links that use autonegotiation. If an earlier interface close
+changed the advertised link modes, restore the configured speed and
+duplex bits and restart autonegotiation. Leave pause and other PHY
+settings unchanged. Keep the existing behavior for ordinary interface
+close, suspend, power-off, DASH, and KCP.
+
+This patch targets NVIDIA's linux-nv-oot driver in L4T 39.2.2. It is
+not a mainline Linux backport.
+
+diff --git a/drivers/net/ethernet/realtek/r8168/r8168_n.c b/drivers/net/ethernet/realtek/r8168/r8168_n.c
+--- a/drivers/net/ethernet/realtek/r8168/r8168_n.c
++++ b/drivers/net/ethernet/realtek/r8168/r8168_n.c
+@@ -6326,8 +6326,35 @@ exit:
+         return;
+ }
+ 
++static void
++rtl8168_restore_link_advertising(struct net_device *dev)
++{
++        struct rtl8168_private *tp = netdev_priv(dev);
++        const u16 adv_mask = ADVERTISE_10HALF | ADVERTISE_10FULL |
++                             ADVERTISE_100HALF | ADVERTISE_100FULL;
++        const u16 giga_mask = ADVERTISE_1000HALF | ADVERTISE_1000FULL;
++        u16 configured_adv = tp->phy_auto_nego_reg & adv_mask;
++        u16 configured_giga = tp->phy_1000_ctrl_reg & giga_mask;
++        u16 adv;
++        u16 giga;
++
++        if (!configured_adv && !configured_giga)
++                return;
++
++        rtl8168_mdio_write(tp, 0x1F, 0x0000);
++        adv = rtl8168_mdio_read(tp, MII_ADVERTISE);
++        giga = rtl8168_mdio_read(tp, MII_CTRL1000);
++        if ((adv & adv_mask) == configured_adv &&
++            (giga & giga_mask) == configured_giga)
++                return;
++
++        rtl8168_mdio_write(tp, MII_ADVERTISE, (adv & ~adv_mask) | configured_adv);
++        rtl8168_mdio_write(tp, MII_CTRL1000, (giga & ~giga_mask) | configured_giga);
++        rtl8168_phy_restart_nway(dev);
++}
++
+ static void
+-rtl8168_powerdown_pll(struct net_device *dev)
++rtl8168_powerdown_pll(struct net_device *dev, bool restarting)
+ {
+         struct rtl8168_private *tp = netdev_priv(dev);
+ 
+@@ -6359,7 +6386,12 @@ rtl8168_powerdown_pll(struct net_device *dev)
+                 if (HW_SUPP_SERDES_PHY(tp))
+                         return;
+ 
+-                rtl8168_set_wol_link_speed(dev);
++                if (restarting && tp->wol_enabled == WOL_ENABLED &&
++                    tp->autoneg == AUTONEG_ENABLE && !tp->DASH &&
++                    !tp->EnableKCPOffload)
++                        rtl8168_restore_link_advertising(dev);
++                else
++                        rtl8168_set_wol_link_speed(dev);
+ 
+                 RTL_W32(tp, RxConfig, RTL_R32(tp, RxConfig) | AcceptBroadcast | AcceptMulticast | AcceptMyPhys);
+ 
+@@ -32027,7 +32059,7 @@ static inline int rtl8168_resource_freed(struct rtl8168_private *tp)
+         return 1;
+ }
+ 
+-int rtl8168_close(struct net_device *dev)
++static int rtl8168_close_device(struct net_device *dev, bool restarting)
+ {
+         struct rtl8168_private *tp = netdev_priv(dev);
+ 
+@@ -32040,7 +32072,7 @@ int rtl8168_close(struct net_device *dev)
+ 
+                 rtl8168_hw_d3_para(dev);
+ 
+-                rtl8168_powerdown_pll(dev);
++                rtl8168_powerdown_pll(dev, restarting);
+ 
+                 rtl8168_sleep_rx_enable(dev);
+ 
+@@ -32050,7 +32082,7 @@ int rtl8168_close(struct net_device *dev)
+         } else {
+                 rtl8168_hw_d3_para(dev);
+ 
+-                rtl8168_powerdown_pll(dev);
++                rtl8168_powerdown_pll(dev, restarting);
+         }
+ 
+         rtl8168_dsm(dev, DSM_IF_DOWN);
+@@ -32058,6 +32090,11 @@ int rtl8168_close(struct net_device *dev)
+         return 0;
+ }
+ 
++int rtl8168_close(struct net_device *dev)
++{
++        return rtl8168_close_device(dev, false);
++}
++
+ #if LINUX_VERSION_CODE > KERNEL_VERSION(2,6,11)
+ static void rtl8168_shutdown(struct pci_dev *pdev)
+ {
+@@ -32082,7 +32119,7 @@ static void rtl8168_shutdown(struct pci_dev *pdev)
+         if (s5wol == 0)
+                 tp->wol_enabled = WOL_DISABLED;
+ 
+-        rtl8168_close(dev);
++        rtl8168_close_device(dev, system_state == SYSTEM_RESTART);
+         rtl8168_disable_msi(pdev, tp);
+ 
+         rtnl_unlock();
+@@ -32163,7 +32200,7 @@
+         rtl8168_hw_fiber_nic_d3_para(tp);
+ #endif  //ENABLE_FIBER_SUPPORT
+ 
+-        rtl8168_powerdown_pll(dev);
++        rtl8168_powerdown_pll(dev, false);
+ 
+         rtl8168_sleep_rx_enable(dev);
+ 
