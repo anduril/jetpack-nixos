@@ -48,6 +48,10 @@ buildLinux (args // {
       name = "Hack-to-select-VIDEOBUF2_DMA_CONTIG";
       patch = ./patches/kernel/0002-Hack-to-select-VIDEOBUF2_DMA_CONTIG.patch;
     }
+    {
+      name = "phy: tegra: xusb: reset VBUS & ID OVERRIDE";
+      patch = ./patches/kernel/0003-phy-tegra-xusb-reset-VBUS-ID-OVERRIDE.patch;
+    }
   ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
   ++ kernelPatches;
