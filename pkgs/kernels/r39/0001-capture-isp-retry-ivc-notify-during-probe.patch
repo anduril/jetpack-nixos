@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: rlfishback <226749020+rlfishback@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 00:00:00 +0000
+Subject: [PATCH] capture-isp: retry IVC control doorbell during probe availability mask query
+
+During Thor (T264) boot on L4T r39.2.x, tegra_cam_rtcpu_probe() receives the
+CAMRTC_HSP_CH_SETUP reply from RCE before RCE's cap-ctrl-ivc-0 SafeRTOS task
+marks the channel ready. When capture_isp_probe() sends
+CAPTURE_ISP_FUSE_QUERY_REQ over ivccontrol@3 immediately on another core, RCE
+drops the early CAMRTC_HSP_IRQ doorbells and its periodic timeout loop skips
+sivc_notified(), leaving RCE in TEGRA_IVC_STATE_ACK until Linux times out after
+1 s (-ETIMEDOUT) and leaves tegra-capture-isp and both nvhost-isp5 devices
+unbound.
+
+Export tegra_capture_ivc_notify_control() from capture-ivc and re-ring the
+control IVC doorbell between 100 ms wait slices (up to 2 s) in
+isp_capture_query_availability_mask_probe() so RCE transitions from ACK to
+ESTABLISHED and services slot 0 without resending duplicate IVC frames.
+---
+ .../tegra/camera/fusa-capture/capture-isp.c   | 12 +++++++++--
+ drivers/platform/tegra/rtcpu/capture-ivc.c    | 18 +++++++++++++++++
+ include/linux/tegra-capture-ivc.h             |  2 ++
+ 3 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/media/platform/tegra/camera/fusa-capture/capture-isp.c b/drivers/media/platform/tegra/camera/fusa-capture/capture-isp.c
+index 81ca440..7b89c12 100644
+--- a/drivers/media/platform/tegra/camera/fusa-capture/capture-isp.c
++++ b/drivers/media/platform/tegra/camera/fusa-capture/capture-isp.c
+@@ -1983,7 +1983,8 @@ static int isp_capture_query_availability_mask_probe(
+ 	struct isp_capture *temp_capture;
+ 	struct CAPTURE_CONTROL_MSG control_msg;
+ 	uint32_t transaction;
+-	unsigned long timeout;
++	unsigned long timeout = 0;
++	unsigned int attempt;
+ 	int err;
+ 
+ 	if (pdev == NULL || available_mask == NULL) {
+@@ -2042,7 +2043,14 @@ static int isp_capture_query_availability_mask_probe(
+ 	}
+ 
+ 	/* Wait for response with timeout */
+-	timeout = wait_for_completion_timeout(&temp_capture->control_resp, HZ);
++	for (attempt = 0; attempt < 20; attempt++) {
++		timeout = wait_for_completion_timeout(
++			&temp_capture->control_resp, msecs_to_jiffies(100));
++		if (timeout > 0)
++			break;
++		if (attempt + 1 < 20)
++			tegra_capture_ivc_notify_control();
++	}
+ 	if (timeout == 0) {
+ 		dev_err(&pdev->dev, "Available mask query timed out\n");
+ 		mutex_unlock(&temp_capture->control_msg_lock);
+diff --git a/drivers/platform/tegra/rtcpu/capture-ivc.c b/drivers/platform/tegra/rtcpu/capture-ivc.c
+index c9433bd..ff1e570 100644
+--- a/drivers/platform/tegra/rtcpu/capture-ivc.c
++++ b/drivers/platform/tegra/rtcpu/capture-ivc.c
+@@ -158,6 +158,24 @@ int tegra_capture_ivc_control_submit(const void *control_desc, size_t len)
+ }
+ EXPORT_SYMBOL(tegra_capture_ivc_control_submit);
+ 
++void tegra_capture_ivc_notify_control(void)
++{
++	struct tegra_capture_ivc *civc = __scivc_control;
++	struct tegra_ivc_channel *chan;
++
++	if (civc == NULL)
++		return;
++
++	chan = civc->chan;
++	if (chan == NULL || !chan->is_ready || chan->ivc.notify == NULL)
++		return;
++
++	mutex_lock(&civc->ivc_wr_lock);
++	chan->ivc.notify(&chan->ivc, chan->ivc.notify_data);
++	mutex_unlock(&civc->ivc_wr_lock);
++}
++EXPORT_SYMBOL(tegra_capture_ivc_notify_control);
++
+ /**
+  * @brief Submit a capture message over the capture IVC channel
+  *
+diff --git a/include/linux/tegra-capture-ivc.h b/include/linux/tegra-capture-ivc.h
+index 4782bca..6aaf45f 100644
+--- a/include/linux/tegra-capture-ivc.h
++++ b/include/linux/tegra-capture-ivc.h
+@@ -22,6 +22,8 @@ int tegra_capture_ivc_control_submit(
+ 	const void *control_desc,
+ 	size_t len);
+ 
++void tegra_capture_ivc_notify_control(void);
++
+ /**
+  * @brief Submit the capture message binary blob to capture-IVC driver,
+  *	which is to be transferred over capture IVC channel to RTCPU.
