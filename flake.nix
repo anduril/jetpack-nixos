@@ -249,6 +249,10 @@
           ${lib.getExe self.legacyPackages.${system}.tests.dlopen-override} && touch $out
         '';
         otaUtils = self.legacyPackages.${system}.nvidia-jetpack5.tests.ota-utils;
+        kernelVulns =
+          assert self.legacyPackages.${system}.nvidia-jetpack5.kernelVulnsMatch;
+          assert self.legacyPackages.${system}.nvidia-jetpack6.kernelVulnsMatch;
+          pkgs.runCommand "kernel-vulns-check" { } "touch $out";
       });
 
       formatter = forAllSystems ({ pkgs, ... }: import ./treefmt.nix pkgs);
