@@ -22,6 +22,7 @@ erase_size=
 total_size=
 work=
 fast_flash_threshold_percentage=40
+firmware_changed=0
 
 report_step() {
   echo "Step $current_step/$steps... $*"
@@ -186,21 +187,81 @@ disk_size() {
   fi
 }
 
+normalize_spi_image() {
+  local source="$1"
+  local output="$2"
+  local partloc start_location part_size devnum instnum partname
+
+  cp "$source" "$output"
+  while IFS=", " read -r _ partloc start_location part_size _; do
+    IFS=: read -r devnum instnum partname <<<"$partloc"
+    if [[ "$devnum:$instnum" == "3:0" && ( "$partname" == "uefi_variables" || "$partname" == "uefi_ftw" ) ]]; then
+      if (( start_location % 4096 != 0 || part_size % 4096 != 0 || start_location + part_size > total_size )); then
+        echo "Invalid volatile QSPI partition bounds: $partname offset=$start_location size=$part_size" >&2
+        return 1
+      fi
+      dd if=/dev/zero of="$output" bs=4096 seek="$((start_location / 4096))" count="$((part_size / 4096))" conv=notrunc 2>/dev/null
+    fi
+  done <flash.idx
+}
+
 # Compare the golden image against the device's actual contents at
 # erase-block granularity, and program only the ranges that differ.
 diff_and_program_spi() {
-  local block_size write_block bytes ranges_file range_start count total_write_blocks written_blocks
+  local block_size write_block bytes ranges_file write_ranges_file range_start count total_write_blocks changed_blocks written_blocks
+  local offset changed_bytes difference_percentage normalized_blocks normalized_bytes normalized_percentage
 
   block_size=$((erase_size * diff_granularity))
   ranges_file=$(mktemp)
+  write_ranges_file=$(mktemp)
+  normalize_spi_image "$work/start" "$work/normalized-start"
+  normalize_spi_image "$work/golden" "$work/normalized-golden"
 
-  # Skip the first block, as we handle it ourselves for fault tolerance.
-  diffblocks "a=$work/start" "b=$work/golden" "bs=$block_size" a-skip=1 b-skip=1 >"$ranges_file"
+  diffblocks "a=$work/start" "b=$work/golden" "bs=$block_size" >"$ranges_file"
 
+  total_write_blocks=0
+  changed_blocks=0
+  while read -r range_start count; do
+    changed_blocks="$((changed_blocks + count))"
+    offset="$((range_start * block_size))"
+    bytes="$((count * block_size))"
+    printf 'QSPI diff range: [0x%08x, 0x%08x) (%d bytes)\n' \
+      "$offset" "$((offset + bytes))" "$bytes"
+    total_write_blocks="$((total_write_blocks + count))"
+  done <"$ranges_file"
+
+  changed_bytes="$((changed_blocks * block_size))"
+  difference_percentage="$((changed_bytes * 10000 / total_size))"
+  printf 'QSPI diff: %d erase blocks (%d bytes of coverage, %d.%02d%% of %d bytes; erase-block size %d)\n' \
+    "$changed_blocks" "$changed_bytes" "$((difference_percentage / 100))" "$((difference_percentage % 100))" \
+    "$total_size" "$block_size"
+
+  diffblocks "a=$work/normalized-start" "b=$work/normalized-golden" "bs=$block_size" >"$write_ranges_file"
+  normalized_blocks=0
+  while read -r range_start count; do
+    normalized_blocks="$((normalized_blocks + count))"
+    offset="$((range_start * block_size))"
+    bytes="$((count * block_size))"
+    printf 'QSPI normalized diff range: [0x%08x, 0x%08x) (%d bytes)\n' \
+      "$offset" "$((offset + bytes))" "$bytes"
+  done <"$write_ranges_file"
+  normalized_bytes="$((normalized_blocks * block_size))"
+  normalized_percentage="$((normalized_bytes * 10000 / total_size))"
+  printf 'QSPI normalized diff: %d erase blocks (%d bytes of coverage, %d.%02d%%; ignores uefi_variables and uefi_ftw)\n' \
+    "$normalized_blocks" "$normalized_bytes" "$((normalized_percentage / 100))" "$((normalized_percentage % 100))"
+
+  if [ "$normalized_blocks" -eq 0 ]; then
+    echo "Normalized QSPI image already matches; no write is needed."
+    rm -f "$ranges_file" "$write_ranges_file"
+    return
+  fi
+
+  firmware_changed=1
+  diffblocks "a=$work/normalized-start" "b=$work/normalized-golden" "bs=$block_size" a-skip=1 b-skip=1 >"$write_ranges_file"
   total_write_blocks=0
   while read -r _ count; do
     total_write_blocks="$((total_write_blocks + count))"
-  done <"$ranges_file"
+  done <"$write_ranges_file"
 
   # Special case, flash_erase /dev/mtd 0 0 is faster than individual block erases.
   # Threshold might need some tuning, but I think 50% is about right.
@@ -215,8 +276,6 @@ diff_and_program_spi() {
     # Erase first block, keeping an invalid BCT until the end.
     flash_erase /dev/mtd0 0 "$diff_granularity"
     while read -r range_start count; do
-      # diffblocks counts blocks from the a-skip/b-skip point, so add
-      # back the skipped block to get an absolute block index.
       range_start="$((range_start + 1))"
       write_block="$((range_start * block_size))"
       bytes="$((count * block_size))"
@@ -225,17 +284,17 @@ diff_and_program_spi() {
       mtd_debug write /dev/mtd0 "$write_block" "$bytes" "$work/blk_write"
       written_blocks="$((written_blocks + count))"
       echo "Wrote $bytes bytes at offset $write_block ($((written_blocks * 100 / total_write_blocks))% of fast flash complete)"
-    done <"$ranges_file"
+    done <"$write_ranges_file"
     # Manually write the first block in the final step.
     dd "bs=$block_size" "count=1" "if=$work/golden" "of=$work/blk_write" 2>/dev/null
     mtd_debug write /dev/mtd0 0 "$block_size" "$work/blk_write"
   fi
 
-  rm -f "$ranges_file"
+  rm -f "$ranges_file" "$write_ranges_file"
 }
 
 validate_spi_partition() {
-  local final golden
+  local final golden normalized_final expected_hash
 
   if ! mtd_debug read /dev/mtd0 0 "$total_size" "$work/final"; then
     echo "Failed to read /dev/mtd0" >&2
@@ -244,13 +303,16 @@ validate_spi_partition() {
 
   final=$(sha256sum -b "$work/final" | awk '{ print $1 }')
   golden=$(sha256sum -b "$work/golden" | awk '{ print $1 }')
+  normalize_spi_image "$work/final" "$work/normalized-final"
+  normalized_final=$(sha256sum -b "$work/normalized-final" | awk '{ print $1 }')
+  expected_hash=$(sha256sum -b "$work/normalized-golden" | awk '{ print $1 }')
 
-  if [[ "$final" == "$golden" ]]; then
-    echo "Validated /dev/mtd0 is correct. SHA256: $final"
+  echo "QSPI raw SHA256: expected $golden, measured $final"
+  echo "QSPI normalized SHA256: expected $expected_hash, measured $normalized_final"
+  if [[ "$normalized_final" == "$expected_hash" ]]; then
+    echo "Validated /dev/mtd0 outside uefi_variables and uefi_ftw."
   else
-    echo "Error occured during flashing /dev/mtd0."
-    echo "Expected SHA256: $golden"
-    echo "Measured SHA256: $final"
+    echo "Error occurred during flashing /dev/mtd0."
     return 1
   fi
 }
@@ -299,6 +361,7 @@ erase_bootdev() {
     echo "0" >/sys/block/mmcblk0boot0/force_ro
     echo "0" >/sys/block/mmcblk0boot1/force_ro
     echo "Erasing /dev/mmcblk0boot0"
+    firmware_changed=1
     blkdiscard -f /dev/mmcblk0boot0
     echo "Erasing /dev/mmcblk0boot1"
     blkdiscard -f /dev/mmcblk0boot1
@@ -362,8 +425,10 @@ write_partitions() {
     if [[ "$devnum" -eq 3 && "$instnum" -eq 0 ]]; then
       program_spi_partition "$partname" "$start_location" "$partsize" "$partfile"
     elif [[ "$devnum" -eq 0 && "$instnum" -eq 3 ]]; then
+      firmware_changed=1
       program_mmcboot_partition "$partname" "$start_location" "$partsize" "$partfile"
     elif [[ "$devnum" -eq 1 && "$instnum" -eq 3 ]] || [[ "$devnum" -eq 6 && "$instnum" -eq 0 ]]; then
+      firmware_changed=1
       report_step "Writing $partfile (size=$partsize) to $partname on /dev/mmcblk0 (offset=$start_location)"
       file_size=$(stat -c "%s" "$partfile")
       if ! dd if="$partfile" of="/dev/mmcblk0" bs=4096 seek="$start_location" oflag=seek_bytes conv=fsync >/dev/null; then
@@ -391,4 +456,5 @@ steps=$(expr "$(wc -l <flash.idx)" + "1")
 erase_bootdev
 write_partitions
 
+printf 'FLASH_FROM_DEVICE_CHANGED=%s\n' "$firmware_changed"
 echo Finished flashing device
