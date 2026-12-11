@@ -69,14 +69,15 @@ let
       };
 
   # Defined both here and in `pkgs.nvidia-jetpack` on purpose: the unconfigured
-  # tools, of which this package set builds its own configured copies, and the SoC
-  # that `inputs.jetpack-nixos.lib.nixpkgsArgsFor` selects. Anything else this package set defines is
-  # firmware that is configured per machine.
-  sdkOverlap = [ "flash-tools" "otaUtils" "socType" "chipId" ];
+  # tools, of which this package set builds its own configured copies, the SoC
+  # that `inputs.jetpack-nixos.lib.nixpkgsArgsFor` selects, and `bspSrc`, which
+  # is patched further only for some carrier boards. Anything else this package
+  # set defines is firmware that is configured per machine.
+  sdkOverlap = [ "flash-tools" "otaUtils" "socType" "chipId" "bspSrc" ];
 
   applyExtensions = scope: if extensions == [ ] then scope else scope.overrideScope (lib.composeManyExtensions extensions);
 
-  mkExtension = buildPlatformJetpack: finalJetpack: _:
+  mkExtension = buildPlatformJetpack: finalJetpack: prevJetpack:
     let
       l4tMajorVersion = lib.versions.major finalJetpack.l4tMajorMinorPatchVersion;
       opteeArgs = {
@@ -110,6 +111,43 @@ let
       buildFirmwarePkgs = if nativeBuild then finalJetpack else buildPlatformJetpack;
       buildPlatformFlashTools = buildFirmwarePkgs.flash-tools;
       l4tFlashTools = if cfg.firmware.useFlasherPkgsForL4tTools then cfg.flasherFirmwarePkgs.flash-tools else buildPlatformFlashTools;
+
+      # This environment RUNS on the device, even when this firmware scope is
+      # for x86 flashing/build tools. Reuse the outer NixOS package set exactly;
+      # never auto-fill pkgs or runtime helpers from the flashing host's scope.
+      mkFlashInitrd = extraConfig: devicePkgs.callPackage ./device-pkgs/flash-initrd {
+        pkgs = devicePkgs;
+        extraModules = cfg.flashScriptOverrides.additionalInitrdFlashModules;
+        inherit (cfg.firmwarePkgs) flashFromDevice signedFirmware;
+        extraConfig = {
+          imports = [ cfg.flashScriptOverrides.additionalInitrdFlashNixosModules ];
+          boot = {
+            inherit (config.boot) kernelPackages extraModulePackages;
+            initrd.systemd.emergencyAccess = cfg.firmware.secureBoot.pkcFile == null;
+          };
+        } // extraConfig;
+      };
+
+      # NVIDIA's IGX MB1 pinmux and GPIO BCT as shipped in their r38.4.0 BSP: unlike r39.2.1's,
+      # they are generated from pinmux spreadsheet revision 18. r38.5 ships the same files and
+      # NVIDIA publishes no r38.5 BSP tarball.
+      igxPinmuxBctFiles = [
+        "tegra264-mb1-bct-pinmux-p3834-0008-p3740-0002.dtsi"
+        "tegra264-mb1-bct-gpio-p3834-0008-p3740-0002.dtsi"
+      ];
+      r384BspTbz2 = pkgs.fetchurl {
+        url = "https://developer.download.nvidia.com/embedded/L4T/r38_Release_v4.0/release/Jetson_Linux_R38.4.0_aarch64.tbz2";
+        hash = "sha256-a7DdB4bw/p+9DLzEi84zt3jwGXLN/N9db3Osi0b5D2c=";
+      };
+      igxPinmuxBct = pkgs.runCommand "tegra264-igx-mb1-bct-r38.4.0"
+        {
+          nativeBuildInputs = [ pkgs.buildPackages.bzip2 ];
+        } ''
+        mkdir $out
+        for f in ${lib.concatStringsSep " " igxPinmuxBctFiles}; do
+          tar -xjf ${r384BspTbz2} -O "Linux_for_Tegra/bootloader/$f" > "$out/$f"
+        done
+      '';
     in
     opteePkgs
     // {
@@ -117,6 +155,27 @@ let
       socFamily = socInfo.family;
       chipId = socInfo.chipId;
       pkcListChipId = if socInfo.pkcListChipId != null then socInfo.pkcListChipId else throw "Unknown SoC type";
+
+      # The IGX (p3834-0008 + p3740-0002) MB1 pinmux and GPIO BCT in the r39.2.1 BSP are pinmux
+      # spreadsheet revision 14; NVIDIA's supported IGX Thor BSPs (r38.4/r38.5) ship revision 18:
+      # DP AUX pad setup, PEX L3 CLKREQ# parked, SGMII1 MDIO/MDC muxed, and FSI GPIO inputs
+      # AG5/AG6/AH2/AH4 enabled. On igx-devkit, replace the two dtsi files in the BSP source with
+      # NVIDIA's r38.4.0 versions; the board names those files in its flash config, so other
+      # carrier boards and BSPs without them are unaffected. The shared `pkgs.nvidia-jetpack`
+      # BSP stays pristine for everything outside this machine's firmware set.
+      bspSrc =
+        if cfg.carrierBoard != "igx-devkit" then
+          prevJetpack.bspSrc
+        else
+          prevJetpack.bspSrc.overrideAttrs (finalAttrs: prevAttrs: {
+            postPatch = prevAttrs.postPatch + ''
+              for f in ${lib.concatStringsSep " " igxPinmuxBctFiles}; do
+                if [ -f "bootloader/$f" ]; then
+                  cp "${igxPinmuxBct}/$f" bootloader/
+                fi
+              done
+            '';
+          });
 
       # Built here from the recipe, like the firmware, rather than by overriding
       # the unconfigured `pkgs.nvidia-jetpack.otaUtils`.
@@ -164,9 +223,21 @@ let
         # this argument (their fn args don't include enableFTPM), so we only
         # pass it on r38+.
         enableFTPM = cfg.firmware.optee.ftpm.enable;
+      } // lib.optionalAttrs (cfg.carrierBoard == "igx-devkit") {
+        # Matches UEFI_IMAGE in the BSP's igx-thor-devkit.conf.
+        defconfig = "${finalJetpack.socFamily}_general_igx";
       } // lib.optionalAttrs cfg.firmware.uefi.capsuleAuthentication.enable {
         inherit (cfg.firmware.uefi.capsuleAuthentication) trustedPublicCertPemFile;
       })) uefi-firmware;
+
+      # igx-thor-devkit.conf names uefi_t26x_minimal in _FLASHING_UEFI: the general IGX UEFI tries
+      # network boot instead of boot.img when RCM-booted. Build it like uefi-firmware, because
+      # NVIDIA's prebuilt minimal UEFI asserts in Tcg2Dxe without the fTPM TA our tos.img omits
+      # unless fTPM is enabled.
+      flashing-uefi-firmware =
+        if cfg.carrierBoard == "igx-devkit"
+        then finalJetpack.uefi-firmware.override { defconfig = "${finalJetpack.socFamily}_minimal"; }
+        else null;
 
       inherit (finalJetpack.callPackages ./pkgs/uefi-firmware/r${l4tMajorVersion} ({
         inherit (finalJetpack) l4tMajorMinorPatchVersion socFamily;
@@ -191,21 +262,11 @@ let
         postPatch = postPatch + cfg.flashScriptOverrides.postPatch;
       });
 
-      # This environment RUNS on the device, even when this firmware scope is
-      # for x86 flashing/build tools. Reuse the outer NixOS package set exactly;
-      # never auto-fill pkgs or runtime helpers from the flashing host's scope.
-      flashInitrd = devicePkgs.callPackage ./device-pkgs/flash-initrd {
-        pkgs = devicePkgs;
-        extraModules = cfg.flashScriptOverrides.additionalInitrdFlashModules;
-        inherit (cfg.firmwarePkgs) flashFromDevice signedFirmware;
-        extraConfig = {
-          imports = [ cfg.flashScriptOverrides.additionalInitrdFlashNixosModules ];
-          boot = {
-            inherit (config.boot) kernelPackages extraModulePackages;
-            initrd.systemd.emergencyAccess = cfg.firmware.secureBoot.pkcFile == null;
-          };
-        };
-      };
+      flashInitrd = mkFlashInitrd { };
+
+      # Initrd for BMC-driven firmware flashing (igxBmcQspiFwpkg): nothing on the BMC reads the
+      # flash initrd's USB serial gadget, so flash progress goes to the initrd console instead.
+      flashInitrdBmc = mkFlashInitrd { jetson-flash.consoleOutput = "console"; };
 
       # mkFlashScript is declared here due to its dependence on values from
       # `config`, but it is not inherently tied to any one particular
@@ -220,7 +281,7 @@ let
         inherit (cfg.firmware) eksFile;
         inherit fmpLowestSupportedVersion;
         inherit (cfg.flashScriptOverrides) flashArgs partitionTemplate preFlashCommands postFlashCommands;
-        inherit (finalJetpack) tosImage socType socFamily uefi-firmware l4tAtLeast;
+        inherit (finalJetpack) tosImage socType uefi-firmware l4tAtLeast;
 
         additionalDtbOverlays = args.additionalDtbOverlays or cfg.flashScriptOverrides.additionalDtbOverlays;
         dtbsDir = config.hardware.deviceTree.package;

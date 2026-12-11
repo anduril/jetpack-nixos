@@ -42,6 +42,12 @@ let
 
       echo "Selected device som before hard coding: $device_som"
 
+      # IGX carriers have their own conf, as in nvpower.sh. The AGX Thor conf writes the EMC max_freq, which is
+      # read-only on IGX, so nvpmodel would fail.
+      if [[ "$device_som" == 'p3834_0008' && ( "$compat" == *'p3740'* || "$compat" == *'p4071-0008'* ) ]]; then
+        device_som="igx_thor"
+      fi
+
       # If there are no files that match the compat node use the default nvpower.sh uses
       if [ ! -f ${pkgs.nvidia-jetpack.l4t-nvpmodel}/etc/nvpmodel/nvpmodel_"$device_som".conf ]; then
         if [[ "$device_som" == 'p3767_0005_super' ]]; then

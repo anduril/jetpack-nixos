@@ -11,6 +11,8 @@
 { majorVersion
 , # The SoC userspace targets, e.g. "t234". null (a "generic" SoM) selects none.
   socType ? null
+, # The carrier board, e.g. "igx-devkit". null selects none.
+  carrierBoard ? null
 ,
 }:
 
@@ -50,6 +52,14 @@ in
 
   # CUDA support for the SoC. A package set without CUDA uses only `overlays`.
   config = {
-    cudaCapabilities = soc.cudaCapabilitiesFor socType;
+    # Carrier boards with a dGPU add its CUDA capability: on Thor the L4T OpenRM driver drives it
+    # alongside the iGPU (like NVIDIA's IGX OS), so CUDA packages must be built for it too.
+    cudaCapabilities =
+      soc.cudaCapabilitiesFor socType
+      ++ lib.optionals (carrierBoard == "igx-devkit") [
+        # The IGX Thor Developer Kit's RTX PRO 6000 Blackwell. CUDA uses the dGPU when it's selected
+        # with CUDA_VISIBLE_DEVICES=0.
+        "12.0"
+      ];
   };
 }

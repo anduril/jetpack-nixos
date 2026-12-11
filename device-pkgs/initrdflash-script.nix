@@ -1,4 +1,5 @@
 { mkRcmBootScript
+, mkFlashScriptAuto
 , config
 , flashInitrd
 , lib
@@ -94,20 +95,22 @@ let
     dtsFile = forceXusbPeripheralDts;
   };
 
-  mkInitrdRcmBootScript =
+  # mkRcmBootScript arguments that RCM-boot a flash initrd, which writes the firmware
+  # to the boot storage and reboots. `initrd` selects which flash initrd to boot.
+  mkInitrdRcmBootArgs =
     { systemdTarget ? "jetson-flash.target"
-    , extraKernelParams ? [ ]
+    , initrd ? flashInitrd
     }:
-    mkRcmBootScript {
+    {
       kernelPath = "${config.system.build.kernel}/${config.system.boot.loader.kernelFile}";
-      initrdPath = "${flashInitrd}/initrd";
+      initrdPath = "${initrd}/initrd";
       kernelCmdline = lib.concatStringsSep " " ([
         "sdhci_tegra.en_boot_part_access=1"
         "clk_ignore_unused"
         "rd.systemd.unit=${systemdTarget}"
         "rd.systemd.gpt_auto=no"
         "noresume"
-      ] ++ extraKernelParams ++ cfg.console.args);
+      ] ++ cfg.console.args);
       # During the initrd flash script, we upload two edk2 builds to the
       # board, one that is only used temporarily to boot into our
       # kernel/initrd to perform the flashing, and another one that is
@@ -122,6 +125,10 @@ let
       # using RCM boot, only the boot mode named "boot.img" is used (see https://gist.github.com/jmbaur/1ca79436e69eadc0a38ec0b43b16cb2f#file-flash-sh-L1675).
       additionalDtbOverlays = (lib.filter (path: (path.name or "") != "DefaultBootOrder.dtbo") cfg.flashScriptOverrides.additionalDtbOverlays) ++ [ forceXusbPeripheralDtbo ];
     };
+
+  # Produces a script that RCM-boots the flash initrd, which writes the firmware to the
+  # boot storage and reboots. Takes { systemdTarget, initrd } (both optional).
+  mkInitrdRcmBootScript = args: mkFlashScriptAuto (mkRcmBootScript (mkInitrdRcmBootArgs args));
 
   expectScript = writeText "expect-initrd-flash" ''
     set modem /dev/serial/by-id/${serialPortId}
@@ -166,7 +173,7 @@ let
   '';
 in
 {
-  inherit mkInitrdRcmBootScript;
+  inherit mkInitrdRcmBootScript mkInitrdRcmBootArgs;
   initrdFlashScript = ''
     ${mkInitrdRcmBootScript { }}
 

@@ -16,7 +16,7 @@ let
 
   # Only `config` is used, so the overlay is not needed.
   nixpkgsArgs = import ../nixpkgs-args.nix { inherit lib; overlay = null; } {
-    inherit (cfg) majorVersion;
+    inherit (cfg) majorVersion carrierBoard;
     socType = soc.socTypeForSom cfg.som;
   };
   expectedCudaCapabilities = nixpkgsArgs.config.cudaCapabilities;
