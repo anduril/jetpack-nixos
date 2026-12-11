@@ -1,0 +1,112 @@
+From 03c829d063d29b1bcb6fcd6204a3ba22f0df8c83 Mon Sep 17 00:00:00 2001
+From: Steven Sloboda <ssloboda@anduril.com>
+Date: Wed, 30 Sep 2026 12:08:58 -0700
+Subject: [PATCH] Extend odmfuse.sh with --read-fuses-only and vendor
+ bootloader/fuse_t234.xml
+
+Passing --read-fuses-only <output file> causes the script to read
+and print the fuse values then exit successfully. It cannot be
+used with --noburn.
+
+Also vendors bootloader/fuse_t234.xml verbatim from r36. r35 does
+not ship this file, so flash.sh --read-info silently drops the
+`readfuses` tegraflash cmd term and never produces fuse_t234.bin.
+Adding the file to the BSP tree restores the fuse-read branch on
+jp5 Orin without any BSP code changes.
+---
+ bootloader/fuse_t234.xml | 25 +++++++++++++++++++++++++
+ odmfuse.sh               | 18 ++++++++++++++++++
+ 2 files changed, 43 insertions(+)
+ create mode 100644 bootloader/fuse_t234.xml
+
+diff --git a/odmfuse.sh b/odmfuse.sh
+index 477e263..a049121 100755
+--- a/odmfuse.sh
++++ b/odmfuse.sh
+@@ -276,6 +276,9 @@ Usage:
+     --debug_authentication --- Set arm_debug_authentication=0xXX&0x1f. (5 bits)
+     --odm_id ----------------- Set odm_id=0xXXXXXXXXXXXXXXXX. (64 bits)
+                                High 32 bits: odm_id[0]. Low 32 bits: odm_id[1].
++    --read-fuses-only <output file>
++	                           Fuse values will be read and saved to the specified file. No fuses
++							   will be burned.
+ EOF
+ }
+ 
+@@ -746,6 +749,7 @@ jtag_disable=0;
+ running_mode="";
+ arm_debug_auth="";
+ odm_id="";
++read_fuses_only=""
+ while getopts "hc:d:i:jk:l:pr:s:S:X:-:" OPTION
+ do
+ 	case $OPTION in
+@@ -791,6 +795,7 @@ do
+ 	   odm_reserved7) export odm_reserved7="${!OPTIND}"; OPTIND=$((OPTIND+1));;
+ 	   debug_authentication) arm_debug_auth="${!OPTIND}"; OPTIND=$((OPTIND+1));;
+ 	   odm_id) odm_id="${!OPTIND}"; OPTIND=$((OPTIND+1));;
++	   read-fuses-only) read_fuses_only="${!OPTIND}"; OPTIND=$((OPTIND+1));;
+ 	   *) usage; ;;
+ 	   esac;;
+ 	*) usage; ;;
+@@ -828,6 +833,16 @@ if [ "${running_mode}" != "${MODE_OFFLINE}" ]; then
+ 		echo "Error: read fuse from board failed.";
+ 		exit 1;
+ 	fi;
++	if [ -n "$read_fuses_only" ]; then
++		echo "Fuses read successfully. Exiting."
++		echo
++		pushd "$ORIG_CWD" > /dev/null 2>&1 \
++			&& cp "${BL_DIR}/${FUSE_READ_OUTPUT}" "$read_fuses_only" \
++			&& cat "$read_fuses_only"
++		ret=$?
++		popd > /dev/null 2>&1 || true
++		exit "$ret"
++	fi
+ 	if [ "${Ctype}" != "" ] && [ "${Ctype}" != "${bootauth}" ]; then
+ 		echo "Error: wrong \"--auth\" option is set. The board's authentication type is: ${bootauth}.";
+ 		exit 1;
+@@ -838,6 +853,9 @@ if [ "${running_mode}" != "${MODE_OFFLINE}" ]; then
+ 		exit 1;
+ 	fi;
+ 	popd >& /dev/null || exit;
++elif [ -n "$read_fuses_only" ]; then
++	echo "Error: cannot read fuses when running in 'offline mode', i.e., --noburn"
++	exit 1
+ else
+ 	fuselevel="${FUSELEVEL:-fuselevel_production}";
+ 	hwchipid="${tid}";
+diff --git a/bootloader/fuse_t234.xml b/bootloader/fuse_t234.xml
+new file mode 100644
+index 0000000..38feea5
+--- /dev/null
++++ b/bootloader/fuse_t234.xml
+@@ -0,0 +1,25 @@
++<genericfuse MagicId="0x45535546" version="2.0.0">
++    <fuse name="PublicKeyHash" />
++    <fuse name="PkcPubkeyHash1" />
++    <fuse name="PkcPubkeyHash2" />
++    <fuse name="BootSecurityInfo" />
++    <fuse name="ArmJtagDisable" />
++    <fuse name="SecurityMode" />
++    <fuse name="SwReserved" />
++    <fuse name="DebugAuthentication" />
++    <fuse name="OdmInfo" />
++    <fuse name="OdmId" />
++    <fuse name="OdmLock" />
++    <fuse name="ReservedOdm0" />
++    <fuse name="ReservedOdm1" />
++    <fuse name="ReservedOdm2" />
++    <fuse name="ReservedOdm3" />
++    <fuse name="ReservedOdm4" />
++    <fuse name="ReservedOdm5" />
++    <fuse name="ReservedOdm6" />
++    <fuse name="ReservedOdm7" />
++    <fuse name="Sku" />
++    <fuse name="Uid" />
++    <fuse name="OptEmcDisable" />
++    <rpmb provisioning = "0x1" dev_type = "0xA"/>
++</genericfuse>
+-- 
+2.34.1
+

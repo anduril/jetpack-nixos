@@ -1,0 +1,16 @@
+[package]
+name = "jetson-util-lib"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+libc.workspace = true
+log.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde-xml-rs.workspace = true # TODO move to dev dep after reimplementing fuse script in rust
+tempfile.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

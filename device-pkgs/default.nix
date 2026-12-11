@@ -8,12 +8,16 @@
 { lib
 , dtc
 , gcc
+, jetson-util-unwrapped
 , libusb1
+, makeWrapper
 , nvidia-jetpack
+, stdenv
 , writeShellApplication
 , runCommand
 , buildPackages
 , writeText
+, formats
 , deviceTree
 , tio
 , expect
@@ -32,7 +36,6 @@ let
     ;
 
   jetpackAtLeast = lib.versionAtLeast cfg.majorVersion;
-  jetpackOlder = lib.versionOlder cfg.majorVersion;
 
   # This produces a script where we have already called the ./flash.sh script
   # with `--no-flash` and produced a file under bootloader/flashcmd.txt.
@@ -66,6 +69,91 @@ let
     name = "flash-${cfg.name}";
     text = (mkFlashScriptAuto { });
     meta.platforms = [ "x86_64-linux" ];
+  };
+
+  # Read board info, fuse values, and EEPROM over USB recovery. Thin wrapper around
+  # `flash.sh --read-info` which loads the MB2 applet, runs `readfuses`, `dump eeprom`, and exits
+  # without flashing the device. The binary name is generic so that it can be invoked uniformly
+  # from jetson-util.
+  readInfoScript = writeShellApplication {
+    name = "jetson-read-info";
+    text = mkFlashScript nvidia-jetpack.flash-tools {
+      flashArgs = [ "--read-info" ] ++ cfg.flashScriptOverrides.flashArgs;
+    };
+    meta.platforms = [ "x86_64-linux" ];
+  };
+
+  # Used by jetson-util mb2-read-info on Xavier (T194) because flash.sh --read-info cannot read
+  # fuses for that platform without significant patching. This approach requires a simple patch.
+  readFusesScript =
+    assert lib.assertMsg (cfg.majorVersion == "5") "read fuses script only required on jetpack 5 xavier";
+    writeShellApplication {
+      name = "jetson-read-fuses";
+      text = mkFlashScript nvidia-jetpack.flash-tools {
+        flashCommands = ''
+          fuses_output_file="''${1:-}"
+          if [ -z "$fuses_output_file" ]; then
+              echo "ERROR: jetson-read-fuses requires an output file path as the first argument" >&2
+              exit 2
+          fi
+          usb_instance_args=()
+          if [ -n "''${2:-}" ]; then
+              usb_instance_args=(--usb-instance "$2")
+          fi
+          ./odmfuse.sh \
+            -i ${chipId} \
+            ${lib.optionalString (cfg.firmware.secureBoot.pkcFile != null)
+              "-k ${lib.escapeShellArg "${cfg.firmware.secureBoot.pkcFile}"}"} \
+            ${lib.optionalString (cfg.firmware.secureBoot.sbkFile != null)
+              "-S ${lib.escapeShellArg "${cfg.firmware.secureBoot.sbkFile}"}"} \
+            --read-fuses-only "$fuses_output_file" \
+            "''${usb_instance_args[@]}" \
+            ${toString cfg.flashScriptOverrides.fuseArgs}
+        '';
+      };
+      meta.platforms = [ "x86_64-linux" ];
+    };
+
+  # Per-closure JSON config consumed by the rust jetson-util binary. Keep in sync with `Config` in
+  # the jetson-util-lib.
+  jetson-util-config = (formats.json { }).generate "jetson-util.json" (
+    {
+      usb_sysfs = "/sys/bus/usb/devices";
+      fuse_script = lib.getExe fuseScript;
+      fuse_validator =
+        if nvidia-jetpack.socType == "t194" then "legacy" else "fskp";
+      tools = {
+        tegrarcm = "${nvidia-jetpack.flash-tools}/bootloader/tegrarcm_v2";
+        chkbdinfo = "${nvidia-jetpack.flash-tools}/bootloader/chkbdinfo";
+        read_info = lib.getExe readInfoScript;
+      } // lib.optionalAttrs (cfg.majorVersion == "5") {
+        read_fuses = lib.getExe readFusesScript;
+      };
+    } // lib.optionalAttrs (cfg.firmware.fskp.enable && cfg.firmware.fskp.fuseBlobDefined) {
+      fskp_fuse_script = lib.getExe fskpFuseScript;
+    }
+  );
+
+  # Per-closure wrapper for the jetson-util binary. Injects --config
+  # so bare `jetson-util <cmd>` picks up closure state.
+  jetson-util = stdenv.mkDerivation {
+    pname = "jetson-util";
+    inherit (jetson-util-unwrapped) version;
+    dontUnpack = true;
+    nativeBuildInputs = [ makeWrapper ];
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/bin
+      makeWrapper ${lib.getExe jetson-util-unwrapped} \
+        $out/bin/jetson-util \
+        --add-flags "--config ${jetson-util-config}"
+      runHook postInstall
+    '';
+    meta = {
+      description = "Diagnostic utilities for NVIDIA Jetson modules in USB recovery mode";
+      mainProgram = "jetson-util";
+      platforms = [ "x86_64-linux" ];
+    };
   };
 
   # The RCM kernel and boot.img must be signed with the UEFI db key whenever
@@ -176,7 +264,9 @@ let
   };
 
   fskpFuseScript =
-    assert lib.assertMsg (cfg.firmware.fskp.fuseBlob ? insecureClearText -> cfg.firmware.fskp.fuseBlob.insecureClearText) "Do not set fskp.fuseBlob.insecureClearText in order to use an encrypted blob";
+    assert
+    lib.assertMsg (cfg.firmware.fskp.fuseBlob ? insecureClearText -> cfg.firmware.fskp.fuseBlob.insecureClearText)
+      "Do not set fskp.fuseBlob.insecureClearText in order to use an encrypted blob";
     writeShellApplication {
       name = "fskp-fuse-${cfg.name}";
       # TODO Seems like we really should be pulling in flash-tools deps as follows:
@@ -192,7 +282,7 @@ let
 
             cd tools/flashtools/fuseburn
             ./fskp_fuseburn.py \
-              --board-spec ${lib.escapeShellArg "${cfg.firmware.fskp.boardSpecFile}"} \
+              ${lib.optionalString (cfg.firmware.fskp.boardSpecFile != null) "--board-spec ${lib.escapeShellArg "${cfg.firmware.fskp.boardSpecFile}"}"} \
               -B ${lib.escapeShellArg "../../../${cfg.firmware.fskp.boardConfigFilename}"} \
               -c ${chipId} \
               ${if cfg.firmware.fskp.fuseBlob ? encrypted then
@@ -211,7 +301,7 @@ let
       };
       # Board config file must be located in the BSP due to assumptions about relative paths and
       # sourcing other files from it.
-      derivationArgs.postCheck = ''
+      derivationArgs.postCheck = (lib.optionalString (cfg.firmware.fskp.boardSpecFile != null) ''
         if ! [[ \
           -e "$(realpath ${lib.escapeShellArg "${nvidia-jetpack.flash-tools}/tools/flashtools/fuseburn/${cfg.firmware.fskp.boardSpecFile}"})" || \
           -e ${lib.escapeShellArg "${cfg.firmware.fskp.boardSpecFile}"} \
@@ -219,6 +309,7 @@ let
           echo "ERROR: board spec file ${lib.escapeShellArg "${cfg.firmware.fskp.boardSpecFile}"} not found" >&2
           exit 1
         fi
+      '') + ''
         if ! [ -e "$(realpath ${lib.escapeShellArg "${nvidia-jetpack.flash-tools}/${cfg.firmware.fskp.boardConfigFilename}"})" ]; then
           echo "ERROR: board config file ${lib.escapeShellArg "${cfg.firmware.fskp.boardConfigFilename}"} not found relative to BSP root dir" >&2
           exit 1
@@ -245,7 +336,7 @@ let
     '';
 in
 {
-  inherit initrdFlashScript legacyFlashScript fuseScript rcmBoot pkcListComboHash mkRcmBootScript;
+  inherit initrdFlashScript legacyFlashScript fuseScript rcmBoot pkcListComboHash mkRcmBootScript jetson-util jetson-util-config;
   inherit (initrdFlash) mkInitrdRcmBootScript;
   flashScript = initrdFlashScript;
 }

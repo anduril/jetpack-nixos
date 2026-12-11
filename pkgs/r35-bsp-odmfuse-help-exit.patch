@@ -1,0 +1,33 @@
+From 88907e7fabe1041929dcc18ca9714441e55ea9e8 Mon Sep 17 00:00:00 2001
+From: Steven Sloboda <ssloboda@anduril.com>
+Date: Tue, 27 Oct 2026 13:49:31 -0700
+Subject: [PATCH] Make odmfuse.sh --help/-h exit early.
+
+---
+ odmfuse.sh | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/odmfuse.sh b/odmfuse.sh
+index d9d15d7..6c9c378 100755
+--- a/odmfuse.sh
++++ b/odmfuse.sh
+@@ -751,7 +751,7 @@ read_fuses_only=""
+ while getopts "hc:d:i:jk:l:pr:s:S:X:-:" OPTION
+ do
+ 	case $OPTION in
+-	h) usage; ;;
++	h) usage; exit 0 ;;
+ 	c) __ctype=${OPTARG}; ;;
+ 	d)
+ 		echo;
+@@ -774,6 +774,7 @@ do
+ 	S) SBKFILE="${OPTARG}"; ;;
+ 	X) XFILE="${OPTARG}"; ;;
+ 	-) case ${OPTARG} in
++	   help) usage; exit 0 ;;
+ 	   noburn) noburn=1; ;;
+ 	   test) testmode=1; ;;
+ 	   force) force=1; ;;
+-- 
+2.34.1
+
