@@ -145,6 +145,8 @@ makeScope final.newScope (self: {
   # builds its own from the same recipes, configured for a particular machine.
   flash-tools = self.callPackage ./pkgs/flash-tools { };
   otaUtils = self.callPackage ./pkgs/ota-utils { };
+  # Predicts PCR 0 from a decomposed signedFirmware; see firmwarePkgs.firmwareMeasurements.
+  firmware-measurements = self.callPackage ./pkgs/firmware-measurements { };
 
   # Allows automation of Orin AGX devkit
   board-automation = self.callPackage ./pkgs/board-automation { };
@@ -158,6 +160,10 @@ makeScope final.newScope (self: {
   patchgpt = self.callPackage ./pkgs/patchgpt { };
   patchfv = self.callPackage ./pkgs/patchfv { };
   diffblocks = self.callPackage ./pkgs/diffblocks { };
+
+  signImage = self.callPackage ./pkgs/l4t-sign/sign-image.nix { };
+  signFile = self.callPackage ./pkgs/l4t-sign/sign-file.nix { };
+  bldtb = self.callPackage ./pkgs/l4t-sign/bldtb.nix { };
 
   samples = makeScope self.newScope (finalSamples: {
     callPackages = callPackagesWith (self // finalSamples);
