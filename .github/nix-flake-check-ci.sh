@@ -31,5 +31,8 @@ evalJobs --flake . --select 'flake: builtins.mapAttrs (f: v: v.config.system.bui
 evalJobs --flake . --impure --select 'flake: builtins.getAttr builtins.currentSystem flake.outputs.packages' "$@"
 # Build all checks
 for check in $checks; do
+  if [[ "${check##*.}" == "${SKIP_CHECK:-}" ]]; then
+    continue
+  fi
   nix build "$check" "$@"
 done
