@@ -102,7 +102,7 @@ let
         fi
       done
       # Wrap x86_64 binaries in qemu
-      for filename in fiptool; do
+      for filename in fiptool xmss-sign; do
         if [[ -e $filename ]]; then
           mv "$filename" ."$filename"-wrapped
           # DO NOT CHANGE THE WHITESPACE BELOW!
