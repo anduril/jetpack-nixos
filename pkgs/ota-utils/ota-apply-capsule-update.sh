@@ -1,20 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Check for the EFI Variable BootChainFwStatus. It must be cleared before a
-# a capsule update can be applied.
-fwstat=/sys/firmware/efi/efivars/BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9
-if [ -f $fwstat ]; then
-  echo "Detected previous capsule update failure. Please run ota-check-firmware"
-  exit
-fi
-
 source "@ota_helpers@"
 
 capsuleFile=$1
 
 boardspec=$(tegra-boardspec)
 detect_can_write_runtime_uefi_vars "$boardspec"
+
+# Check for the EFI Variable BootChainFwStatus. It must be cleared before a
+# a capsule update can be applied.
+fwstat=/sys/firmware/efi/efivars/BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9
+if [ -f $fwstat ]; then
+  echo "Detected previous capsule update failure. Please run ota-check-firmware" >&2
+  # Without runtime variable writes the clear only lands on the next reboot, so
+  # this is expected right after ota-setup-efivars. Anywhere else it means the
+  # capsule was not staged, which callers need to see.
+  if [[ -n "$noRuntimeUefiWrites" ]]; then
+    exit 0
+  fi
+  exit 1
+fi
 
 # Check for @efiSysMountPoint@ (defaults to /boot) being an ESP. On Xavier AGX,
 # even though the efi vars need to be written to an ESP on the emmc, capsule
