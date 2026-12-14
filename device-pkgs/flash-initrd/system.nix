@@ -8,7 +8,7 @@
 { config, lib, pkgs, utils, ... }:
 
 {
-  system.stateVersion = lib.trivial.release;
+  system.stateVersion = lib.mkDefault lib.trivial.release;
 
   boot = {
     loader.grub.enable = false;
