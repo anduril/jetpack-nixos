@@ -180,6 +180,10 @@ in
     }
   ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
+  ++ lib.optional (buildPackages ? kmodigest) {
+    name = "crypto: ecdsa - backport NIST verification for kmodigest";
+    patch = ./ecdsa-kmodigest.mbox;
+  }
   ++ kernelPatches;
 
   structuredExtraConfig = with lib.kernel; {
@@ -244,6 +248,8 @@ in
     # mismatch with recent systemd versions.
     DEBUG_INFO_BTF = yes;
     DEBUG_INFO_BTF_MODULES = yes;
+
+    MODULE_COMPRESS = lib.mkIf (buildPackages ? kmodigest) yes;
 
   } // (import ../common-arch.nix { inherit lib; })
   // (lib.optionalAttrs realtime {
