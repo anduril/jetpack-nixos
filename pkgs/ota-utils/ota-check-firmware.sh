@@ -210,11 +210,11 @@ if [ -z "$brief" ]; then
   echo "BootChainFwNext                  : $(lookup "$(get_efi_int BootChainFwNext-781e084c-a330-417c-b678-38e696380cb9)" slot)"
   # Xavier AGX clears BootChainFwStatus upon reboot since it doesn't have runtime writable UEFI variables.
   # get_efi_int will give us the to-be-written value, which is functionally an empty string.
-  # This isn't interesting or useful, so always grab the cached value in /var/run/tegra-bootchainfwstatus
-  if [[ (! -e /var/run/tegra-bootchainfwstatus) || (-e /sys/firmware/efi/efivars/BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9 && -z "$noRuntimeUefiWrites") ]]; then
+  # This isn't interesting or useful, so always grab the cached value in /run/tegra-bootchainfwstatus
+  if [[ (! -e /run/tegra-bootchainfwstatus) || (-e /sys/firmware/efi/efivars/BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9 && -z "$noRuntimeUefiWrites") ]]; then
     echo "BootChainFwStatus                : $(lookup "$(get_efi_int BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9)" bootchainstatus)"
   else
-    echo "BootChainFwStatus                : $(lookup "$(cat /var/run/tegra-bootchainfwstatus)" bootchainstatus)"
+    echo "BootChainFwStatus                : $(lookup "$(cat /run/tegra-bootchainfwstatus)" bootchainstatus)"
   fi
   echo "Capsule Update Pending           : ${UPDATE_PENDING:-no}"
   if [ "$EUID" -ne 0 ]; then

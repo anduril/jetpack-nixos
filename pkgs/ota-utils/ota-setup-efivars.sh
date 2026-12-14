@@ -11,9 +11,9 @@ compatspec=$(generate_compat_spec "$boardspec")
 detect_can_write_runtime_uefi_vars "$boardspec"
 
 # Cache BootChainFwStatus so we can report status to user in ota-check-firmware
-# the cache is invalidated upon reboot: /var/run is a tmpfs
-if [[ ! -f /var/run/tegra-bootchainfwstatus && -e /sys/firmware/efi/efivars/BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9 ]]; then
-  get_efi_int BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9 >/var/run/tegra-bootchainfwstatus
+# the cache is invalidated upon reboot: /run is a tmpfs
+if [[ ! -f /run/tegra-bootchainfwstatus && -e /sys/firmware/efi/efivars/BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9 ]]; then
+  get_efi_int BootChainFwStatus-781e084c-a330-417c-b678-38e696380cb9 >/run/tegra-bootchainfwstatus
 fi
 
 # We have to remove the BootChainFwStatus so we can apply future capsule updates
