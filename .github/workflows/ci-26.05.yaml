@@ -1,0 +1,18 @@
+name: ci-26.05
+on:
+  workflow_dispatch: # allows manual triggering
+  pull_request:
+    branches:
+      - master
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+      - env:
+          # The formatter version on this channel disagrees with master on whitespace.
+          SKIP_CHECK: formatting
+        run: nix shell nixpkgs#nix-eval-jobs nixpkgs#jq --command ./.github/nix-flake-check-ci.sh --override-input nixpkgs github:nixos/nixpkgs/nixos-26.05
