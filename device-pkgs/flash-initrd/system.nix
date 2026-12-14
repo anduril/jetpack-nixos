@@ -19,10 +19,11 @@
       kernelModules =
         let
           kernelVersion = lib.versions.majorMinor config.system.build.kernel.version;
+          commonModules = [ "dm-mod" ];
           spiModules = if kernelVersion == "5.10" then [ "qspi_mtd" "spi_tegra210_qspi" "at24" "spi_nor" ] else [ "mtdblock" "spi_tegra210_quad" ];
           usbModules = lib.optionals (kernelVersion != "5.10") [ "libcomposite" "udc-core" "tegra-xudc" "xhci-tegra" "u_serial" "usb_f_acm" ];
         in
-        lib.unique (spiModules ++ usbModules ++ extraModules);
+        lib.unique (commonModules ++ spiModules ++ usbModules ++ extraModules);
 
       services.udev.rules = lib.mkMerge [
         # Use the device USB role.
