@@ -7,15 +7,22 @@
 , l4t-openwfd ? null
 , lib
 , stdenv
+, v4l2PluginSupport ? true
 ,
 }:
 buildFromDebs {
   pname = "nvidia-l4t-camera";
-  buildInputs = [ stdenv.cc.cc.lib l4t-core l4t-multimedia gtk3 ] ++ lib.optionals (l4tAtLeast "39") [ l4t-openwfd ];
+  buildInputs = [ stdenv.cc.cc.lib l4t-core l4t-multimedia ]
+    ++ lib.optionals v4l2PluginSupport [ gtk3 ]
+    ++ lib.optionals (l4tAtLeast "39") [ l4t-openwfd ];
 
-  postPatch = ''
-    ln -srfv lib/libv4l2_nvargus.so lib/libv4l/plugins/nv/libv4l2_nvargus.so
-  '';
+  # The V4L2 Argus plugin (libv4l2_nvargus.so) is the only file that links GTK 3.
+  postPatch =
+    if v4l2PluginSupport then ''
+      ln -srfv lib/libv4l2_nvargus.so lib/libv4l/plugins/nv/libv4l2_nvargus.so
+    '' else ''
+      rm lib/libv4l2_nvargus.so lib/libv4l/plugins/nv/libv4l2_nvargus.so
+    '';
 
   # Unfortunately we have to do this dlopenOverride in postFixupHooks because autoPathElf and addDriverRunpaths override
   # the needed and rpath sections of the binary leading to our changes getting removed.
