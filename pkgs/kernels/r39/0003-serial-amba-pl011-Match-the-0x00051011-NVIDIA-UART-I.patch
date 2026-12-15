@@ -1,0 +1,28 @@
+From: Elliot Berman <eberman@anduril.com>
+Subject: [PATCH] serial: amba-pl011: Match the 0x00051011 NVIDIA UART ID
+
+Jetson Thor reports the AMBA peripheral ID 0x00051011 for its UART.
+The r39.2.2 kernel only matches 0x0006b011. The pl011 driver does not
+probe, and the serial console does not work.
+
+Add 0x00051011 with the same vendor data. NVIDIA's r39.2 branch
+matches this ID with mask 0x00ffffff.
+
+---
+ drivers/tty/serial/amba-pl011.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+--- a/drivers/tty/serial/amba-pl011.c
++++ b/drivers/tty/serial/amba-pl011.c
+@@ -3060,6 +3060,11 @@
+ 		.mask	= 0x000fffff,
+ 		.data	= &vendor_nvidia,
+ 	},
++	{
++		.id	= 0x00051011,
++		.mask	= 0x00ffffff,
++		.data	= &vendor_nvidia,
++	},
+ 	{ 0, 0 },
+ };
+ 
