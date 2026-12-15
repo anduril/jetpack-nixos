@@ -4,9 +4,12 @@
 //! `ToolError::Multi`; partial structs are not returned on error.
 
 use std::fmt;
+use std::io::Read;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::str::FromStr;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use serde::{Serialize, Serializer};
 use thiserror::Error;
@@ -14,26 +17,71 @@ use thiserror::Error;
 use crate::tool::die_with_parent;
 use crate::types::ToolError;
 
+const POLL_INTERVAL: Duration = Duration::from_millis(10);
+
 /// Runs `chkbdinfo <flag> <bin>` and returns stdout with trailing whitespace
 /// stripped.
-fn run_flag(chkbdinfo: &Path, bin: &Path, flag: &str) -> Result<String, ToolError> {
+///
+/// When the tool runs longer than `timeout`, it is killed and
+/// `ToolError::TimedOut` is returned with an empty log. Only the tool itself
+/// is killed, not the processes that it started.
+fn run_flag(
+    chkbdinfo: &Path,
+    bin: &Path,
+    flag: &str,
+    timeout: Option<Duration>,
+) -> Result<String, ToolError> {
+    let timeout = timeout.unwrap_or(Duration::from_secs(5));
     log::trace!(target: "chkbdinfo", "{flag} {}", bin.display());
-    let output = die_with_parent(Command::new(chkbdinfo).arg(flag).arg(bin))
-        .output()
-        .map_err(|source| ToolError::Io {
-            tool: chkbdinfo.to_path_buf(),
-            source,
-        })?;
-    if !output.status.success() {
+    let io_err = |source| ToolError::Io {
+        tool: chkbdinfo.to_path_buf(),
+        source,
+    };
+    let mut child = die_with_parent(Command::new(chkbdinfo).arg(flag).arg(bin))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(io_err)?;
+    let stdout = collect(child.stdout.take());
+    let stderr = collect(child.stderr.take());
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        if let Some(status) = child.try_wait().map_err(io_err)? {
+            break status;
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(ToolError::TimedOut {
+                tool: chkbdinfo.to_path_buf(),
+                timeout,
+                log: Vec::new(),
+            });
+        }
+        thread::sleep(POLL_INTERVAL);
+    };
+    let stdout = stdout.join().unwrap_or_default();
+    let stderr = stderr.join().unwrap_or_default();
+    if !status.success() {
         return Err(ToolError::NonZeroExit {
             tool: chkbdinfo.to_path_buf(),
-            status: output.status,
-            log: output.stderr,
+            status,
+            log: stderr,
         });
     }
-    Ok(String::from_utf8_lossy(&output.stdout)
-        .trim_end()
-        .to_string())
+    Ok(String::from_utf8_lossy(&stdout).trim_end().to_string())
+}
+
+/// Reads `pipe` to its end on a new thread so a full pipe never blocks the tool.
+fn collect(pipe: Option<impl Read + Send + 'static>) -> thread::JoinHandle<Vec<u8>> {
+    thread::spawn(move || {
+        let mut bytes = Vec::new();
+        if let Some(mut pipe) = pipe {
+            let _ = pipe.read_to_end(&mut bytes);
+        }
+        bytes
+    })
 }
 
 /// Fully-parsed view of a `cvm.bin` artifact as produced by `flash.sh
@@ -128,7 +176,7 @@ where
     T: FromStr,
     T::Err: fmt::Display,
 {
-    let output = match run_flag(chkbdinfo, bin, flag) {
+    let output = match run_flag(chkbdinfo, bin, flag, None) {
         Ok(output) => output,
         Err(e) => {
             errors.push(e);
@@ -221,38 +269,38 @@ impl ChipInfo {
 pub fn read_cvm_eeprom(chkbdinfo: &Path, cvm_bin: &Path) -> Result<CvmEeprom, ToolError> {
     let mut errors = Vec::new();
     let eeprom = CvmEeprom {
-        part_number: run_flag(chkbdinfo, cvm_bin, "-p").unwrap_or_else(|e| {
+        part_number: run_flag(chkbdinfo, cvm_bin, "-p", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
-        class: run_flag(chkbdinfo, cvm_bin, "-c").unwrap_or_else(|e| {
+        class: run_flag(chkbdinfo, cvm_bin, "-c", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
-        asset_id: run_flag(chkbdinfo, cvm_bin, "-a").unwrap_or_else(|e| {
+        asset_id: run_flag(chkbdinfo, cvm_bin, "-a", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
-        id: run_flag(chkbdinfo, cvm_bin, "-i").unwrap_or_else(|e| {
+        id: run_flag(chkbdinfo, cvm_bin, "-i", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
-        sku: run_flag(chkbdinfo, cvm_bin, "-k").unwrap_or_else(|e| {
+        sku: run_flag(chkbdinfo, cvm_bin, "-k", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
-        fab: run_flag(chkbdinfo, cvm_bin, "-f").unwrap_or_else(|e| {
+        fab: run_flag(chkbdinfo, cvm_bin, "-f", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
-        revision: run_flag(chkbdinfo, cvm_bin, "-r").unwrap_or_else(|e| {
+        revision: run_flag(chkbdinfo, cvm_bin, "-r", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
         wifi_mac: read_parsed(chkbdinfo, cvm_bin, "-w", &mut errors).unwrap_or_default(),
         bt_mac: read_parsed(chkbdinfo, cvm_bin, "-b", &mut errors).unwrap_or_default(),
         gige_mac: read_parsed(chkbdinfo, cvm_bin, "-g", &mut errors).unwrap_or_default(),
-        version: run_flag(chkbdinfo, cvm_bin, "-v").unwrap_or_else(|e| {
+        version: run_flag(chkbdinfo, cvm_bin, "-v", None).unwrap_or_else(|e| {
             errors.push(e);
             String::new()
         }),
@@ -314,6 +362,24 @@ mod tests {
             bootrom_revision: word("00:00:00:00"),
             ramcode: word(ramcode),
         }
+    }
+
+    fn sh(script: &str, timeout: Option<Duration>) -> Result<String, ToolError> {
+        run_flag(Path::new("/bin/sh"), Path::new(script), "-c", timeout)
+    }
+
+    #[test]
+    fn run_flag_returns_stdout_without_stderr() {
+        let out = sh("echo value; echo noise >&2", None).unwrap();
+        assert_eq!(out, "value");
+    }
+
+    #[test]
+    fn run_flag_kills_a_tool_that_outlives_the_timeout() {
+        let started = Instant::now();
+        let err = sh("exec sleep 30", Some(Duration::from_millis(200))).unwrap_err();
+        assert!(matches!(err, ToolError::TimedOut { .. }), "{err:?}");
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 
     #[test]

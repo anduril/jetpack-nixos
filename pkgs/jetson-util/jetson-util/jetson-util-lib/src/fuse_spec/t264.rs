@@ -95,6 +95,8 @@ impl FuseSet for T264Values {
         ],
     ));
 
+    const SECURITY_MODE: FuseName = FuseName::SecurityMode;
+
     fn def(name: FuseName) -> FuseDef {
         name.def()
     }

@@ -425,6 +425,14 @@ mod tests {
 
     fn virgin() -> CurrentFuses {
         let text = format!(
+            "SecurityMode: 00000000\nPublicKeyHash: {}\nBootSecurityInfo: 000001e0\n",
+            "0".repeat(128)
+        );
+        CurrentFuses::from_readout(Chip::T234, &readout(&text)).unwrap()
+    }
+
+    fn without_security_mode() -> CurrentFuses {
+        let text = format!(
             "PublicKeyHash: {}\nBootSecurityInfo: 000001e0\n",
             "0".repeat(128)
         );
@@ -833,7 +841,7 @@ mod tests {
     fn setting_a_reserved_bit_the_board_does_not_have_fails() {
         let blank = CurrentFuses::from_readout(
             Chip::T234,
-            &readout("BootSecurityInfo: 00000000\nSwReserved: 00000000\n"),
+            &readout("SecurityMode: 00000000\nBootSecurityInfo: 00000000\nSwReserved: 00000000\n"),
         )
         .unwrap();
         assert_eq!(
@@ -882,7 +890,9 @@ mod tests {
         .concat();
         let current = CurrentFuses::from_readout(
             Chip::T234,
-            &readout("ArmJtagDisable: 00000000\nDebugAuthentication: 00000000\n"),
+            &readout(
+                "SecurityMode: 00000000\nArmJtagDisable: 00000000\nDebugAuthentication: 00000000\n",
+            ),
         )
         .unwrap();
         let validated = validate(&body, &current).unwrap();
@@ -1068,9 +1078,41 @@ mod tests {
     }
 
     #[test]
-    fn a_readout_without_security_mode_does_not_lock_any_fuse() {
-        let spec = parse(&xml(&fuse("PublicKeyHash", 64, "0x1")), Chip::T234).unwrap();
-        assert!(spec.validate(&virgin()).is_ok());
+    fn a_missing_security_mode_is_a_violation_when_a_fuse_that_it_locks_is_listed() {
+        let found =
+            validation_violations(&fuse("PublicKeyHash", 64, "0x1"), &without_security_mode());
+        assert!(found.contains(&Violation::MissingFromReadout {
+            name: "SecurityMode".into()
+        }));
+    }
+
+    #[test]
+    fn a_missing_security_mode_is_not_a_violation_when_no_fuse_that_it_locks_is_listed() {
+        let found =
+            validation_violations(&fuse("ReservedOdm0", 4, "0x1"), &without_security_mode());
+        assert!(!found.contains(&Violation::MissingFromReadout {
+            name: "SecurityMode".into()
+        }));
+    }
+
+    #[test]
+    fn a_listed_security_mode_that_the_readout_lacks_is_reported_once() {
+        let body = [
+            fuse("PublicKeyHash", 64, "0x1"),
+            fuse("SecurityMode", 4, "0x1"),
+        ]
+        .concat();
+        let found = validation_violations(&body, &without_security_mode());
+        assert_eq!(
+            found
+                .iter()
+                .filter(|violation| **violation
+                    == Violation::MissingFromReadout {
+                        name: "SecurityMode".into()
+                    })
+                .count(),
+            1
+        );
     }
 
     fn thor_violations(body: &str) -> Vec<Violation> {
@@ -1186,9 +1228,12 @@ mod tests {
     #[test]
     fn sw_reserved_bit_6_is_defined_on_orin_but_reserved_on_thor() {
         let orin_blank =
-            CurrentFuses::from_readout(Chip::T234, &readout("SwReserved: 0\n")).unwrap();
+            CurrentFuses::from_readout(Chip::T234, &readout("SecurityMode: 0\nSwReserved: 0\n"))
+                .unwrap();
         assert!(validate(&fuse("SwReserved", 4, "0x40"), &orin_blank).is_ok());
-        let thor = CurrentFuses::from_readout(Chip::T264, &readout("SwReserved: 0\n")).unwrap();
+        let thor =
+            CurrentFuses::from_readout(Chip::T264, &readout("SecurityMode: 0\nSwReserved: 0\n"))
+                .unwrap();
         assert!(thor_validation(&fuse("SwReserved", 4, "0x40"), &thor).is_err());
         assert!(thor_validation(&fuse("SwReserved", 4, "0x800000"), &thor).is_ok());
     }

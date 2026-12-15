@@ -81,6 +81,8 @@ impl FuseSet for T194Values {
         ],
     ));
 
+    const SECURITY_MODE: FuseName = FuseName::SecurityMode;
+
     fn def(name: FuseName) -> FuseDef {
         name.def()
     }

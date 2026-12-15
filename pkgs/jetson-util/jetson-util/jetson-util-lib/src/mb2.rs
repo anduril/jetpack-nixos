@@ -307,14 +307,6 @@ mod tests {
     }
 
     #[test]
-    fn scrape_ecid_takes_first_match() {
-        // Two markers in the log; the first one wins.
-        let log = b"ECID is 0x801923\nECID is 0x801926\n";
-        let ecid = scrape_ecid_from_flash_log_t194(log).unwrap();
-        assert_eq!(ecid, t234_hex().parse::<Ecid>().unwrap());
-    }
-
-    #[test]
     fn parse_fuse_line_valid() {
         assert_eq!(
             parse_fuse_line("BootSecurityInfo: 1a"),

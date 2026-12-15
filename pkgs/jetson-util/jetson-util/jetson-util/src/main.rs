@@ -80,6 +80,21 @@ enum Command {
     Completions { shell: clap_complete::Shell },
 }
 
+/// Parses a whole number of seconds into a `Duration`.
+fn parse_seconds(text: &str) -> Result<Duration, std::num::ParseIntError> {
+    text.parse().map(Duration::from_secs)
+}
+
+/// Resolves `text` to an absolute path without symlinks or `..`, and requires it to name a file.
+fn parse_to_canonical_path(text: &str) -> Result<PathBuf, String> {
+    let path = fs::canonicalize(text).map_err(|error| error.to_string())?;
+    if path.is_file() {
+        Ok(path)
+    } else {
+        Err(format!("{} is not a file", path.display()))
+    }
+}
+
 #[derive(Debug, clap::Args)]
 struct ValidateFuseXmlArgs {
     /// bus-port path (e.g. 1-2.3) for a specific device. Omit when
@@ -98,8 +113,8 @@ struct ValidateFuseXmlArgs {
     )]
     no_fuse_read: Option<Chip>,
 
-    /// Path to the fuse XML file.
-    #[arg(value_name = "FUSE_XML")]
+    /// Path to the fuse XML file. Must exist. Symlinks are resolved.
+    #[arg(value_name = "FUSE_XML", value_parser = parse_to_canonical_path)]
     fuse_xml: PathBuf,
 }
 
@@ -129,8 +144,8 @@ struct FuseArgs {
 
     /// No-activity timeout in seconds for the serial log validator.
     /// Ignored if --no-check-serial is set.
-    #[arg(long, value_name = "SECONDS", default_value_t = 60)]
-    fuse_timeout: u64,
+    #[arg(long, value_name = "SECONDS", value_parser = parse_seconds, default_value = "60")]
+    fuse_timeout: Duration,
 
     /// Args forwarded to the fuse script. Use `--` to separate from wrapper flags.
     #[arg(last = true, allow_hyphen_values = true)]
@@ -209,7 +224,7 @@ fn cmd_list(cfg: &config::Config) -> anyhow::Result<()> {
 }
 
 fn cmd_rcm_read_ecid(cfg: &config::Config, args: RcmReadEcidArgs) -> anyhow::Result<()> {
-    let device = select_device(cfg, args.usb_instance.as_deref())?;
+    let device = select_device(cfg, args.usb_instance.as_deref(), false)?;
     let ecid = rcm::read_ecid(
         &cfg.tools.tegrarcm,
         device.instance().as_str(),
@@ -248,24 +263,35 @@ fn read_info_error(err: mb2::Mb2InfoError) -> anyhow::Error {
     }
 }
 
+fn parse_usb_instance(text: &str) -> anyhow::Result<usb::UsbInstance> {
+    text.parse::<usb::UsbInstance>().map_err(|_| {
+        anyhow!(
+            "USB instance must be a bus-port path (e.g. 1-2.3), got: {text}\n\
+             Run 'jetson-util list' or 'lsusb -t' to find it."
+        )
+    })
+}
+
 /// Selects the DUT for commands that need a specific device. If
 /// `requested` is Some, matches exactly or fails. If None and a single
 /// device is present, auto-selects. If None, stdin is a TTY, and
 /// multiple devices are present, prompts. Otherwise, fails.
-fn select_device(cfg: &config::Config, requested: Option<&str>) -> anyhow::Result<usb::Device> {
-    let requested = requested
-        .map(|s| {
-            s.parse::<usb::UsbInstance>().map_err(|_| {
-                anyhow!(
-                    "USB instance must be a bus-port path (e.g. 1-2.3), got: {s}\n\
-                     Run 'jetson-util list' or 'lsusb -t' to find it."
-                )
-            })
-        })
-        .transpose()?;
+fn select_device(
+    cfg: &config::Config,
+    requested: Option<&str>,
+    deny_multiple: bool,
+) -> anyhow::Result<usb::Device> {
+    let requested = requested.map(parse_usb_instance).transpose()?;
     let devices = usb::discover(&cfg.usb_sysfs)?;
     if devices.is_empty() {
         bail!("no Jetson recovery devices found. Connect the Jetson in recovery mode.");
+    }
+    if deny_multiple && devices.len() > 1 {
+        eprint!("{}", usb::UsbDevicesTable(&devices));
+        bail!(
+            "{} Jetsons are in recovery. Disconnect all but the one to use.",
+            devices.len()
+        );
     }
     if let Some(inst) = requested {
         if let Some(d) = devices.iter().find(|d| d.instance() == &inst) {
@@ -275,7 +301,9 @@ fn select_device(cfg: &config::Config, requested: Option<&str>) -> anyhow::Resul
         bail!("no Jetson recovery device matches --usb-instance {inst}");
     }
     if devices.len() == 1 {
-        return Ok(devices.into_iter().next().unwrap());
+        let selected = devices.into_iter().next().unwrap();
+        log::debug!("Selected jetson device: {:?}", selected);
+        return Ok(selected);
     }
     eprint!("{}", usb::UsbDevicesTable(&devices));
     if !io::stdin().is_terminal() {
@@ -310,7 +338,7 @@ fn prompt_for_device(devices: &[usb::Device]) -> anyhow::Result<usb::Device> {
 }
 
 fn cmd_mb2_read_info(cfg: &config::Config, args: Mb2ReadInfoArgs) -> anyhow::Result<()> {
-    let device = select_device(cfg, args.usb_instance.as_deref())?;
+    let device = select_device(cfg, args.usb_instance.as_deref(), false)?;
     let info = mb2::read_info(cfg, &device).map_err(read_info_error)?;
     match args.format {
         Mb2Format::Json => safe_println!("{}", serde_json::to_string(&info)?)?,
@@ -320,7 +348,7 @@ fn cmd_mb2_read_info(cfg: &config::Config, args: Mb2ReadInfoArgs) -> anyhow::Res
 }
 
 fn cmd_board_spec(cfg: &config::Config, args: BoardSpecArgs) -> anyhow::Result<()> {
-    let device = select_device(cfg, args.usb_instance.as_deref())?;
+    let device = select_device(cfg, args.usb_instance.as_deref(), false)?;
     let info = mb2::read_info(cfg, &device).map_err(read_info_error)?;
     let spec = BoardSpec::from_mb2(&info)?;
     match args.format {
@@ -382,10 +410,12 @@ fn run_fuse_script(
     let autodetect_boardspec = !help && autodetect_boardspec;
 
     let needs_info = check_fuses || autodetect_boardspec;
+
     let device = if help {
         None
     } else {
-        Some(select_device(cfg, args.usb_instance.as_deref())?)
+        // XXX don't allow more than one device until we port the fuse script(s) to jetson-util-lib.
+        Some(select_device(cfg, args.usb_instance.as_deref(), true)?)
     };
 
     let info = match (&device, needs_info) {
@@ -433,9 +463,9 @@ fn run_fuse_script(
         serial: fuse::SerialOptions {
             dev: &args.serial,
             log: args.serial_log.as_deref(),
-            validation: (!args.no_check_serial).then(|| fuse::SerialValidation {
+            validation: (!args.no_check_serial).then_some(fuse::SerialValidation {
                 validator: script.validator,
-                fuse_timeout: Duration::from_secs(args.fuse_timeout),
+                fuse_timeout: args.fuse_timeout,
                 startup_timeout: None,
             }),
         },
@@ -472,7 +502,7 @@ fn cmd_validate_fuse_xml(
     let fuse_xml = utils::read_fuse_document(&args.fuse_xml)?;
 
     let Some(chip) = args.no_fuse_read else {
-        let device = select_device(cfg, args.usb_instance.as_deref())?;
+        let device = select_device(cfg, args.usb_instance.as_deref(), false)?;
         let info = mb2::read_info(cfg, &device).map_err(read_info_error)?;
         return match utils::check_fuse_document(fuse_xml, &info) {
             Ok(_validated) => {
@@ -668,6 +698,10 @@ mod tests {
         Cli::try_parse_from(argv)
     }
 
+    fn xml_file() -> tempfile::NamedTempFile {
+        tempfile::NamedTempFile::new().unwrap()
+    }
+
     fn parse_command(args: &[&str]) -> Result<Cli, clap::Error> {
         let mut argv = vec!["jetson-util", "--config", "cfg.json"];
         argv.extend_from_slice(args);
@@ -746,7 +780,7 @@ mod tests {
             Command::Fuse(args) => {
                 assert_eq!(args.serial, PathBuf::from("/dev/ttyS0"));
                 assert_eq!(args.serial_log, None);
-                assert_eq!(args.fuse_timeout, 60);
+                assert_eq!(args.fuse_timeout, Duration::from_secs(60));
             }
             other => panic!("unexpected command: {other:?}"),
         }
@@ -754,11 +788,12 @@ mod tests {
 
     #[test]
     fn validate_fuse_xml_takes_a_chip_with_no_fuse_read() {
-        let cli = parse(&["--no-fuse-read", "0x23", "fuse.xml"]).unwrap();
+        let xml = xml_file();
+        let cli = parse(&["--no-fuse-read", "0x23", xml.path().to_str().unwrap()]).unwrap();
         match cli.command {
             Command::ValidateFuseXml(args) => {
                 assert_eq!(args.no_fuse_read, Some(Chip::T234));
-                assert_eq!(args.fuse_xml, PathBuf::from("fuse.xml"));
+                assert_eq!(args.fuse_xml, xml.path().canonicalize().unwrap());
             }
             other => panic!("unexpected command: {other:?}"),
         }
@@ -774,7 +809,8 @@ mod tests {
 
     #[test]
     fn validate_fuse_xml_reads_the_device_by_default() {
-        let cli = parse(&["--usb-instance", "1-2", "fuse.xml"]).unwrap();
+        let xml = xml_file();
+        let cli = parse(&["--usb-instance", "1-2", xml.path().to_str().unwrap()]).unwrap();
         match cli.command {
             Command::ValidateFuseXml(args) => {
                 assert_eq!(args.no_fuse_read, None);
@@ -786,21 +822,57 @@ mod tests {
 
     #[test]
     fn validate_fuse_xml_has_no_chip_flag() {
-        let error = parse(&["--chip", "0x23", "fuse.xml"]).unwrap_err();
+        let xml = xml_file();
+        let error = parse(&["--chip", "0x23", xml.path().to_str().unwrap()]).unwrap_err();
         assert_eq!(error.kind(), clap::error::ErrorKind::UnknownArgument);
     }
 
     #[test]
     fn validate_fuse_xml_rejects_a_usb_instance_with_no_fuse_read() {
+        let xml = xml_file();
         let error = parse(&[
             "--no-fuse-read",
             "0x23",
             "--usb-instance",
             "1-2",
-            "fuse.xml",
+            xml.path().to_str().unwrap(),
         ])
         .unwrap_err();
         assert_eq!(error.kind(), clap::error::ErrorKind::ArgumentConflict);
+    }
+
+    #[test]
+    fn validate_fuse_xml_resolves_a_symlink_to_an_absolute_path() {
+        let directory = tempfile::tempdir().unwrap();
+        let xml = directory.path().join("fuse.xml");
+        fs::write(&xml, "").unwrap();
+        let link = directory.path().join("link.xml");
+        std::os::unix::fs::symlink("fuse.xml", &link).unwrap();
+        let cli = parse(&["--no-fuse-read", "0x23", link.to_str().unwrap()]).unwrap();
+        match cli.command {
+            Command::ValidateFuseXml(args) => {
+                assert_eq!(args.fuse_xml, xml.canonicalize().unwrap());
+                assert!(args.fuse_xml.is_absolute());
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn validate_fuse_xml_rejects_a_missing_path_and_a_directory() {
+        let directory = tempfile::tempdir().unwrap();
+        let missing = directory.path().join("missing.xml");
+        for path in [
+            missing.to_str().unwrap(),
+            directory.path().to_str().unwrap(),
+        ] {
+            let error = parse(&["--no-fuse-read", "0x23", path]).unwrap_err();
+            assert_eq!(
+                error.kind(),
+                clap::error::ErrorKind::ValueValidation,
+                "{path}"
+            );
+        }
     }
 
     #[test]

@@ -86,6 +86,8 @@ impl FuseSet for T234Values {
         ],
     ));
 
+    const SECURITY_MODE: FuseName = FuseName::SecurityMode;
+
     fn def(name: FuseName) -> FuseDef {
         name.def()
     }

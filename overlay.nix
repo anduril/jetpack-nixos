@@ -20,16 +20,6 @@ in
         ./pkgs/r35-bsp-odmfuse-help-exit.patch
         ./pkgs/r35-bsp-odmfuse-usb-instance.patch
       ];
-      bspPostPatch =
-        let
-          overlay_mb1bct = final.fetchzip {
-            url = "https://developer.nvidia.com/downloads/embedded/L4T/overlay_mb1bct_35.x.tbz2";
-            sha256 = "sha256-Ar1RfCzxwhK8rRmy0Bh/c38d60BZ9YlNbuzfwlDQ2Hg=";
-          };
-        in
-        ''
-          cp -r ${overlay_mb1bct}/* .
-        '';
     }
     final
     prev;

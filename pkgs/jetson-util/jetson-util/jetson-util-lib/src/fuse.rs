@@ -463,12 +463,13 @@ pub fn run(opts: FuseScriptOptions<'_>) -> Result<Result<(), FuseFailure>, FuseE
         || serial
             .and_then(|serial| serial.validation.as_ref())
             .is_some_and(|validation| validation.validator == ValidatorKind::Fskp);
-    let xml_path = if needs_xml {
-        Some(find_xml_in_passthru(opts.passthru, opts.xml_flag)?)
+    let (passthru, xml_path) = if needs_xml {
+        let (passthru, xml_path) = canonicalize_xml_in_passthru(opts.passthru, opts.xml_flag)?;
+        (passthru, Some(xml_path))
     } else {
-        None
+        (opts.passthru.to_vec(), None)
     };
-    let document = xml_path.map(read_fuse_document).transpose()?;
+    let document = xml_path.as_deref().map(read_fuse_document).transpose()?;
     let fuse_names: Vec<String> = document
         .as_ref()
         .map(|document| {
@@ -479,9 +480,9 @@ pub fn run(opts: FuseScriptOptions<'_>) -> Result<Result<(), FuseFailure>, FuseE
                 .collect()
         })
         .unwrap_or_default();
-    if let (Some(info), Some(document), Some(path)) = (fuse_check, document, xml_path) {
+    if let (Some(info), Some(document), Some(path)) = (fuse_check, document, &xml_path) {
         check_fuse_document(document, info).map_err(|source| FuseError::Spec {
-            path: path.to_path_buf(),
+            path: path.clone(),
             source,
         })?;
     }
@@ -497,10 +498,10 @@ pub fn run(opts: FuseScriptOptions<'_>) -> Result<Result<(), FuseFailure>, FuseE
     }
 
     let mut session = serial
-        .map(|serial| open_serial_session(serial, opts.mode, fuse_names, xml_path))
+        .map(|serial| open_serial_session(serial, opts.mode, fuse_names, xml_path.as_deref()))
         .transpose()?;
 
-    let (mut child, script_output) = spawn_fuse_script(opts.script, opts.passthru)?;
+    let (mut child, script_output) = spawn_fuse_script(opts.script, &passthru)?;
     let script_output_done = spawn_script_output_logger(script_output);
 
     let (outcome, fuse_script_exit) = match session.as_mut() {
@@ -795,11 +796,11 @@ fn spawn_script_output_logger(reader: io::PipeReader) -> mpsc::Receiver<()> {
     done_rx
 }
 
-/// Returns the fuse XML path in the fuse script's passthrough arguments. The XML option must
-/// be given once, as `flag <path>`. Every other spelling that the script accepts, and a second
-/// XML option, is an error, because the script could then use another file than the one that
-/// jetson-util checked. Hand-parsed to avoid a clap derive dependency for one flag.
-pub fn find_xml_in_passthru<'a>(args: &'a [String], flag: &str) -> Result<&'a Path, FuseError> {
+/// Returns the index of the fuse XML path in the fuse script's passthrough arguments. The XML
+/// option must be given once, as `flag <path>`. Every other spelling that the script accepts,
+/// and a second XML option, is an error, because the script could then use another file than
+/// the one that jetson-util checked. Hand-parsed to avoid a clap derive dependency for one flag.
+fn xml_path_index(args: &[String], flag: &str) -> Result<usize, FuseError> {
     let end = args
         .iter()
         .position(|arg| arg == "--")
@@ -824,12 +825,37 @@ pub fn find_xml_in_passthru<'a>(args: &'a [String], flag: &str) -> Result<&'a Pa
             "pass the fuse XML as '{flag} <path>', not as '{spelling}'"
         )));
     }
-    options
-        .get(index + 1)
-        .map(|path| Path::new(path.as_str()))
-        .ok_or_else(|| {
-            FuseError::FuseScriptArgs(format!("missing value for {flag} in passthru args"))
-        })
+    if index + 1 >= options.len() {
+        return Err(FuseError::FuseScriptArgs(format!(
+            "missing value for {flag} in passthru args"
+        )));
+    }
+    Ok(index + 1)
+}
+
+/// Returns `args` with the fuse XML path replaced by its canonical form, and that path. The
+/// fuse script changes its working directory before it opens the file, so a relative path
+/// would name another file for the script than for jetson-util. Fails when the path does not
+/// name a file.
+pub fn canonicalize_xml_in_passthru(
+    args: &[String],
+    flag: &str,
+) -> Result<(Vec<String>, PathBuf), FuseError> {
+    let index = xml_path_index(args, flag)?;
+    let given = Path::new(args[index].as_str());
+    let canonical = fs::canonicalize(given).map_err(|source| FuseXmlError::Read {
+        path: given.to_path_buf(),
+        source,
+    })?;
+    if !canonical.is_file() {
+        return Err(FuseError::FuseXml(format!(
+            "{} is not a file",
+            canonical.display()
+        )));
+    }
+    let mut rewritten = args.to_vec();
+    rewritten[index] = canonical.to_string_lossy().into_owned();
+    Ok((rewritten, canonical))
 }
 
 fn is_xml_option(arg: &str, flag: &str) -> bool {
@@ -1650,29 +1676,80 @@ mod tests {
 
     use super::*;
 
+    fn xml_path_of<'a>(args: &'a [String], flag: &str) -> Result<&'a str, FuseError> {
+        xml_path_index(args, flag).map(|index| args[index].as_str())
+    }
+
     #[test]
-    fn find_xml_in_passthru_ok() {
+    fn the_xml_path_follows_the_flag() {
         let args = [
             "--other".to_string(),
             "-X".to_string(),
             "/tmp/x".to_string(),
         ];
+        assert_eq!(xml_path_of(&args, "-X").unwrap(), "/tmp/x");
+    }
+
+    #[test]
+    fn the_xml_path_is_replaced_by_its_canonical_form() {
+        let directory = tempfile::tempdir().unwrap();
+        let xml = directory.path().join("fuse.xml");
+        std::fs::write(&xml, "").unwrap();
+        let link = directory.path().join("link.xml");
+        std::os::unix::fs::symlink("fuse.xml", &link).unwrap();
+        let given = link.to_str().unwrap();
+        let (rewritten, path) = canonicalize_xml_in_passthru(
+            &args(&[
+                "--skipconfirmation",
+                "--fusefile",
+                given,
+                "--",
+                "--fusefile",
+                "x",
+            ]),
+            "--fusefile",
+        )
+        .unwrap();
+        let canonical = xml.canonicalize().unwrap();
+        assert_eq!(path, canonical);
         assert_eq!(
-            find_xml_in_passthru(&args, "-X").unwrap(),
-            Path::new("/tmp/x"),
+            rewritten,
+            args(&[
+                "--skipconfirmation",
+                "--fusefile",
+                canonical.to_str().unwrap(),
+                "--",
+                "--fusefile",
+                "x"
+            ])
         );
     }
 
     #[test]
-    fn find_xml_in_passthru_missing_value() {
-        let args = ["-X".to_string()];
-        assert!(find_xml_in_passthru(&args, "-X").is_err());
+    fn a_xml_path_that_is_missing_or_a_directory_is_an_error() {
+        let directory = tempfile::tempdir().unwrap();
+        let missing = directory.path().join("missing.xml");
+        for path in [
+            missing.to_str().unwrap(),
+            directory.path().to_str().unwrap(),
+        ] {
+            assert!(
+                canonicalize_xml_in_passthru(&args(&["-X", path]), "-X").is_err(),
+                "{path}"
+            );
+        }
     }
 
     #[test]
-    fn find_xml_in_passthru_absent() {
+    fn the_xml_flag_needs_a_value() {
+        let args = ["-X".to_string()];
+        assert!(xml_path_of(&args, "-X").is_err());
+    }
+
+    #[test]
+    fn the_xml_flag_must_be_present() {
         let args = ["--other".to_string()];
-        assert!(find_xml_in_passthru(&args, "-X").is_err());
+        assert!(xml_path_of(&args, "-X").is_err());
     }
 
     #[test]
@@ -1694,7 +1771,7 @@ mod tests {
         ] {
             assert!(
                 matches!(
-                    find_xml_in_passthru(&args(passthru), flag),
+                    xml_path_of(&args(passthru), flag),
                     Err(FuseError::FuseScriptArgs(_))
                 ),
                 "{flag} {passthru:?}"
@@ -1705,8 +1782,8 @@ mod tests {
             ("--fusefile", &["--skipconfirmation", "--fusefile", "a.xml"]),
         ] {
             assert_eq!(
-                find_xml_in_passthru(&args(passthru), flag).unwrap(),
-                Path::new("a.xml"),
+                xml_path_of(&args(passthru), flag).unwrap(),
+                "a.xml",
                 "{flag} {passthru:?}"
             );
         }
@@ -1715,24 +1792,21 @@ mod tests {
     #[test]
     fn the_xml_search_stops_at_the_terminator() {
         assert_eq!(
-            find_xml_in_passthru(&args(&["-X", "a.xml", "--", "-X", "b.xml"]), "-X").unwrap(),
-            Path::new("a.xml")
+            xml_path_of(&args(&["-X", "a.xml", "--", "-X", "b.xml"]), "-X").unwrap(),
+            "a.xml"
         );
-        assert!(find_xml_in_passthru(&args(&["--", "-X", "a.xml"]), "-X").is_err());
-        assert!(find_xml_in_passthru(&args(&["-X", "--", "a.xml"]), "-X").is_err());
+        assert!(xml_path_of(&args(&["--", "-X", "a.xml"]), "-X").is_err());
+        assert!(xml_path_of(&args(&["-X", "--", "a.xml"]), "-X").is_err());
     }
 
     #[test]
-    fn find_xml_fskp_flag() {
+    fn the_fskp_xml_flag_is_found() {
         let args = [
             "--skipconfirmation".to_string(),
             "--fusefile".to_string(),
             "/some/fuse.xml".to_string(),
         ];
-        assert_eq!(
-            find_xml_in_passthru(&args, "--fusefile").unwrap(),
-            Path::new("/some/fuse.xml"),
-        );
+        assert_eq!(xml_path_of(&args, "--fusefile").unwrap(), "/some/fuse.xml",);
     }
 
     fn args(values: &[&str]) -> Vec<String> {

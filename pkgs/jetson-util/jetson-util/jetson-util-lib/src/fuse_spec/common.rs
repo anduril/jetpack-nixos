@@ -5,7 +5,6 @@ use super::value::{FuseValue, ValueError, WidthMismatch};
 use super::{xml, FuseSpecError, Violation};
 use crate::types::Chip;
 
-const SECURITY_MODE: &str = "SecurityMode";
 const LOG_TARGET: &str = "fuse-spec";
 
 /// The name and the width of a fuse, and what the fuse specification says
@@ -143,6 +142,9 @@ pub(super) trait FuseSet: Default + fmt::Debug {
     /// The fuse whose bits lock other fuses, with the fuses that its bits lock in the order of
     /// the bits: bit i locks the i-th fuse.
     const ODM_LOCK: Option<(Self::Name, &'static [Self::Name])> = None;
+
+    /// The fuse that locks the fuses whose `FuseDef` has `locked_by_security_mode` set.
+    const SECURITY_MODE: Self::Name;
 
     fn def(name: Self::Name) -> FuseDef;
 
@@ -483,13 +485,11 @@ fn check_conflicts<S: FuseSet>(listed: &[S::Name], violations: &mut Vec<Violatio
 /// Checks the burn order of the known fuses in the file, whether or not
 /// their values are valid.
 fn check_order<S: FuseSet>(listed: &[S::Name], violations: &mut Vec<Violation>) {
-    let Some(security_mode) = listed
-        .iter()
-        .position(|name| S::def(*name).name == SECURITY_MODE)
-    else {
+    let security_mode_name = S::def(S::SECURITY_MODE).name;
+    let Some(security_mode) = listed.iter().position(|name| *name == S::SECURITY_MODE) else {
         log::trace!(
             target: LOG_TARGET,
-            "{:?}: {SECURITY_MODE} is not listed, burn order not checked",
+            "{:?}: {security_mode_name} is not listed, burn order not checked",
             S::CHIP
         );
         return;
@@ -498,7 +498,7 @@ fn check_order<S: FuseSet>(listed: &[S::Name], violations: &mut Vec<Violation>) 
         let def = S::def(*name);
         log::trace!(
             target: LOG_TARGET,
-            "{:?}: {} is listed after {SECURITY_MODE}: {}",
+            "{:?}: {} is listed after {security_mode_name}: {}",
             S::CHIP,
             def.name,
             if def.locked_by_security_mode { "FAIL, it is locked by it" } else { "ok, it is not locked by it" }
@@ -599,25 +599,30 @@ fn check_locked_by_security_mode<S: FuseSet>(
     current: &Readout<S>,
     violations: &mut Vec<Violation>,
 ) {
-    let Some(security_mode) = S::ALL
-        .iter()
-        .copied()
-        .find(|name| S::def(*name).name == SECURITY_MODE)
-    else {
-        return;
-    };
+    let security_mode = S::SECURITY_MODE;
+    let security_mode_name = S::def(security_mode).name;
     let Some(present) = current.0.get(security_mode) else {
+        let locked_fuse_listed = listed
+            .iter()
+            .any(|name| S::def(*name).locked_by_security_mode);
+        let missing = locked_fuse_listed && !listed.contains(&security_mode);
         log::trace!(
             target: LOG_TARGET,
-            "{:?}: {SECURITY_MODE} is not in the readout, locked fuses not checked",
-            S::CHIP
+            "{:?}: {security_mode_name} is not in the readout and a fuse that it locks is listed: {}",
+            S::CHIP,
+            if missing { "FAIL" } else { "ok" }
         );
+        if missing {
+            violations.push(Violation::MissingFromReadout {
+                name: security_mode_name.to_string(),
+            });
+        }
         return;
     };
     let is_set = !present.is_zero();
     log::trace!(
         target: LOG_TARGET,
-        "{:?}: {SECURITY_MODE} is {} on the device",
+        "{:?}: {security_mode_name} is {} on the device",
         S::CHIP,
         if is_set { "set" } else { "not set" }
     );
@@ -637,7 +642,7 @@ fn check_locked_by_security_mode<S: FuseSet>(
         if def.locked_by_security_mode {
             violations.push(Violation::AlreadyLocked {
                 name: def.name.to_string(),
-                lock: SECURITY_MODE.to_string(),
+                lock: security_mode_name.to_string(),
             });
         }
     }
