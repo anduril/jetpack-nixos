@@ -68,6 +68,16 @@ in
     "AS=${stdenv.cc.targetPrefix}cc"
     "OC=${stdenv.cc.targetPrefix}objcopy"
     "OD=${stdenv.cc.targetPrefix}objdump"
+  ] ++ lib.optionals (l4tAtLeast "39" && finalAttrs.socType == "t234") [
+    # NVIDIA's platform_t234.mk sets these Cortex-A78AE errata flags in 36.x.
+    # It does not set them in 39.x. The workarounds are still in
+    # lib/cpus/aarch64/cortex_a78_ae.S. Without 2466780, KVM guests that use
+    # pointer authentication crash on Orin.
+    # See https://github.com/anduril/jetpack-nixos/issues/611
+    "ERRATA_A78_AE_2466780=1"
+    "ERRATA_A78_AE_2743093=1"
+    "ERRATA_A78_AE_2743229=1"
+    "ERRATA_A78_AE_2855379=1"
   ];
 
   buildFlags = [ "all" ] ++ lib.optional (l4tAtLeast "38") "fiptool";
