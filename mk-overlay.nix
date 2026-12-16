@@ -209,8 +209,9 @@ makeScope final.newScope (self: {
   # Add the L4T packages
   # NOTE: Since this is adding packages to the top-level, and callPackage's auto args functionality draws from that
   # attribute set, we cannot use self.callPackages because we would end up with infinite recursion.
-  # Instead, we must either use final.callPackages or packagesFromDirectoryRecursive.
-  // final.callPackages ./pkgs/l4t {
+  # Use import, not final.callPackages, so that .override on an L4T package changes the arguments of its own file.
+  // import ./pkgs/l4t {
+  inherit (final) lib;
   inherit self l4tAtLeast l4tOlder;
 }
 )
