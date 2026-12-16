@@ -1,4 +1,5 @@
-{ lib
+{ egl-wayland
+, lib
 , self
 , l4tAtLeast
 , l4tOlder
@@ -25,8 +26,8 @@ in
     l4t-nvpmodel
     l4t-nvsci
     l4t-pva
-    l4t-tools
-    l4t-wayland;
+    l4t-tools;
+  l4t-wayland = egl-wayland;
 } // lib.optionalAttrs (l4tAtLeast "36" && l4tOlder "37") {
   inherit (packages) l4t-dla-compiler; # Only available on JP6
 } // lib.optionalAttrs (l4tAtLeast "36") {

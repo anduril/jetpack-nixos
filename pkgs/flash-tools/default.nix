@@ -1,4 +1,5 @@
-{ stdenv
+{ android-tools
+, stdenv
 , lib
 , makeWrapper
 , fetchurl
@@ -28,6 +29,8 @@
 , openssl
 , sbsigntool
 , bspSrc
+, gitRepos
+, l4tAtLeast
 , l4tMajorMinorPatchVersion
 , symlinkJoin
 , xmlstarlet
@@ -43,6 +46,30 @@ let
     libusb1
     pyusb
   ]));
+
+  fiptool = stdenv.mkDerivation {
+    pname = "fiptool";
+    version = l4tMajorMinorPatchVersion;
+    src = gitRepos."tegra/optee-src/atf_t264";
+
+    nativeBuildInputs = [ openssl ];
+    buildInputs = [ openssl ];
+
+    makeFlags = [
+      "-C"
+      "arm-trusted-firmware.t264/tools/fiptool"
+      "HOSTCC=${stdenv.cc.targetPrefix}cc"
+      "OPENSSL_DIR=${lib.getLib openssl}"
+    ];
+
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 arm-trusted-firmware.t264/tools/fiptool/fiptool $out/bin/fiptool
+      runHook postInstall
+    '';
+
+    meta.mainProgram = "fiptool";
+  };
 
   flash-tools = stdenv.mkDerivation {
     pname = "flash-tools";
@@ -79,6 +106,10 @@ let
       # available in PATH.
       ln -sf ${lib.getExe' dtc "dtc"} kernel/dtc
       ln -sf ${lib.getExe' dtc "fdtoverlay"} kernel/fdtoverlay
+      ln -sf ${lib.getExe' android-tools "mkbootimg"} bootloader/mkbootimg
+      ${lib.optionalString (l4tAtLeast "38") ''
+        ln -sf ${lib.getExe fiptool} bootloader/fiptool
+      ''}
 
       # Remove the big nv_tegra dir, since its not neede by flash scripts.
       # However, save the needed bsp_version file
@@ -90,7 +121,7 @@ let
       # Wrap x86 binaries in qemu
       pushd bootloader/ >/dev/null
       # Wrap i386 binaries in qemu
-      for filename in chkbdinfo mkbctpart mkbootimg mksparse tegrabct_v2 tegradevflash_v2 tegrahost_v2 tegrakeyhash tegraopenssl tegraparser_v2 tegrarcm_v2 tegrasign_v2; do
+      for filename in chkbdinfo mkbctpart mksparse tegrabct_v2 tegradevflash_v2 tegrahost_v2 tegrakeyhash tegraopenssl tegraparser_v2 tegrarcm_v2 tegrasign_v2; do
         if [[ -e $filename ]]; then
           mv "$filename" ."$filename"-wrapped
           # DO NOT CHANGE THE WHITESPACE BELOW!
@@ -102,7 +133,7 @@ let
         fi
       done
       # Wrap x86_64 binaries in qemu
-      for filename in fiptool xmss-sign; do
+      for filename in xmss-sign; do
         if [[ -e $filename ]]; then
           mv "$filename" ."$filename"-wrapped
           # DO NOT CHANGE THE WHITESPACE BELOW!
