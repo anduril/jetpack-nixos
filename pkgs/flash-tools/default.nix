@@ -1,4 +1,5 @@
-{ stdenv
+{ android-tools
+, stdenv
 , lib
 , makeWrapper
 , fetchurl
@@ -105,6 +106,7 @@ let
       # available in PATH.
       ln -sf ${lib.getExe' dtc "dtc"} kernel/dtc
       ln -sf ${lib.getExe' dtc "fdtoverlay"} kernel/fdtoverlay
+      ln -sf ${lib.getExe' android-tools "mkbootimg"} bootloader/mkbootimg
       ${lib.optionalString (l4tAtLeast "38") ''
         ln -sf ${lib.getExe fiptool} bootloader/fiptool
       ''}
@@ -119,7 +121,7 @@ let
       # Wrap x86 binaries in qemu
       pushd bootloader/ >/dev/null
       # Wrap i386 binaries in qemu
-      for filename in chkbdinfo mkbctpart mkbootimg mksparse tegrabct_v2 tegradevflash_v2 tegrahost_v2 tegrakeyhash tegraopenssl tegraparser_v2 tegrarcm_v2 tegrasign_v2; do
+      for filename in chkbdinfo mkbctpart mksparse tegrabct_v2 tegradevflash_v2 tegrahost_v2 tegrakeyhash tegraopenssl tegraparser_v2 tegrarcm_v2 tegrasign_v2; do
         if [[ -e $filename ]]; then
           mv "$filename" ."$filename"-wrapped
           # DO NOT CHANGE THE WHITESPACE BELOW!
