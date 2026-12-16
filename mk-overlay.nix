@@ -211,7 +211,7 @@ makeScope final.newScope (self: {
   # attribute set, we cannot use self.callPackages because we would end up with infinite recursion.
   # Use import, not final.callPackages, so that .override on an L4T package changes the arguments of its own file.
   // import ./pkgs/l4t {
-  inherit (final) lib;
+  inherit (final) egl-wayland lib;
   inherit self l4tAtLeast l4tOlder;
 }
 )
