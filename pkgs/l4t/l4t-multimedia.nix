@@ -1,4 +1,5 @@
-{ alsa-lib
+{ addDriverRunpath
+, alsa-lib
 , buildFromDebs
 , buildPackages
 , cudaPackages
@@ -31,10 +32,15 @@ let
       url = "https://raw.githubusercontent.com/OE4T/meta-tegra/85aa94e16104debdd01a3f61a521b73d86340a9f/recipes-multimedia/libv4l2/libv4l2-minimal/0003-Update-conversion-defaults-to-match-NVIDIA-sources.patch";
       sha256 = "sha256-gzWMilEbxkQfbArkCgFSYs9A06fdciCijYYCCpEiHOc=";
     });
-    # Use a placeholder path that we replace in the l4t-multimedia derivation, We avoid an infinite recursion problem this way.
+    # Search /run/opengl-driver/lib/libv4l/plugins/nv first so plugins from other L4T packages
+    # (such as libv4l2_nvargus.so from l4t-camera) are found on NixOS hosts, falling back to
+    # this package's own plugin dir when /run/opengl-driver is not present.
+    # Use a placeholder path that we replace in the l4t-multimedia derivation to avoid infinite recursion.
     postPatch = postPatch + ''
       substituteInPlace lib/libv4l2/v4l2-plugin.c \
-        --replace LIBV4L2_PLUGIN_DIR '"/nix/store/00000000000000000000000000000000-${l4t-multimedia.name}/lib/libv4l/plugins/nv"'
+        --replace-fail LIBV4L2_PLUGIN_DIR '"/nix/store/00000000000000000000000000000000-${l4t-multimedia.name}/lib/libv4l/plugins/nv"' \
+        --replace-fail 'glob_ret = glob(PLUGINS_PATTERN, 0, NULL, &globbuf);' \
+          'glob_ret = glob("${addDriverRunpath.driverLink}/lib/libv4l/plugins/nv/*.so", 0, NULL, &globbuf); if (glob_ret == GLOB_NOMATCH) { globfree(&globbuf); glob_ret = glob(PLUGINS_PATTERN, 0, NULL, &globbuf); }'
     '';
   });
 in
