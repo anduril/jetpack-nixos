@@ -54,6 +54,10 @@ buildLinux (args // {
       name = "usb: misc: onboard_usb_hub: Match only devices with a DT node";
       patch = ./onboard-usb-hub-match-dt-node.patch;
     }
+    {
+      name = "serial: amba-pl011: Match the 0x00051011 NVIDIA UART ID";
+      patch = ./0003-serial-amba-pl011-Match-the-0x00051011-NVIDIA-UART-I.patch;
+    }
   ] ++ lib.optional (lib.versionAtLeast lib.trivial.release "26.11")
     (import ../tools-128bit-types.nix { inherit fetchpatch; })
   ++ kernelPatches;
