@@ -61,7 +61,7 @@ let
   };
 in
 makeScope final.newScope (self: {
-  inherit (sourceInfo) debs gitRepos;
+  inherit (sourceInfo) debs gitRepos kernelVulnsMatch;
   inherit jetpackMajorMinorPatchVersion l4tMajorMinorPatchVersion cudaMajorMinorVersion cudaDriverMajorMinorVersion;
   inherit l4tAtLeast l4tOlder;
   # GPU driver userspace for JP5, JP6, and Orin JP7. A package set for a particular
@@ -177,10 +177,30 @@ makeScope final.newScope (self: {
       nvidia-display-driver = final.callPackage ./pkgs/kernels/r${l4tMajorVersion}/display-driver.nix { inherit (self) gitRepos l4tMajorMinorPatchVersion; };
     };
 
-  kernel = self.callPackage ./pkgs/kernels/r${l4tMajorVersion} ({ kernelPatches = [ ]; } // kernelArgs);
+  withKernelVulns = kernel:
+    if sourceInfo.kernelVulns == { } then
+      kernel
+    else
+      kernel.overrideAttrs (_finalAttrs: prevAttrs: {
+        meta = (prevAttrs.meta or { }) // {
+          vulns = (prevAttrs.meta.vulns or { })
+            // final.lib.optionalAttrs (final.lib ? vulns) (
+            final.lib.mapAttrs
+              (_cve: info: {
+                analysis = {
+                  justification = final.lib.vulns.justification.codeNotPresent info.detail;
+                  state = final.lib.vulns.state.resolved;
+                };
+              })
+              sourceInfo.kernelVulns
+          );
+        };
+      });
+
+  kernel = self.withKernelVulns (self.callPackage ./pkgs/kernels/r${l4tMajorVersion} ({ kernelPatches = [ ]; } // kernelArgs));
   kernelPackages = final.linuxPackagesFor self.kernel;
 
-  rtkernel = self.callPackage ./pkgs/kernels/r${l4tMajorVersion} ({ kernelPatches = [ ]; realtime = true; } // kernelArgs);
+  rtkernel = self.withKernelVulns (self.callPackage ./pkgs/kernels/r${l4tMajorVersion} ({ kernelPatches = [ ]; realtime = true; } // kernelArgs));
   rtkernelPackages = final.linuxPackagesFor self.rtkernel;
 
   nxJetsonBenchmarks = self.callPackage ./pkgs/jetson-benchmarks {
