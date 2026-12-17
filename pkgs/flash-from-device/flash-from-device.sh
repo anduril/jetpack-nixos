@@ -114,21 +114,42 @@ program_spi_partition() {
   return 0
 }
 
+# sdmmc_boot is mmcblk0boot0 followed by mmcblk0boot1. The layout assumes 8 MiB
+# boot partitions, so on eMMC parts with 4 MiB ones a partition can start in
+# boot0 and run into boot1.
+write_mmcboot() {
+  local file="$1"
+  local offset="$2"
+  local size="$3"
+  local head=0
+
+  if [[ "$offset" -lt "$BOOTPART_SIZE" ]]; then
+    head=$((BOOTPART_SIZE - offset))
+    if [[ "$head" -gt "$size" ]]; then
+      head="$size"
+    fi
+    if ! dd if="$file" of=/dev/mmcblk0boot0 bs=4096 count="$head" seek="$offset" iflag=count_bytes oflag=seek_bytes conv=fsync >/dev/null; then
+      return 1
+    fi
+  fi
+  if [[ "$head" -lt "$size" ]]; then
+    if ! dd if="$file" of=/dev/mmcblk0boot1 bs=4096 skip="$head" seek="$((offset + head - BOOTPART_SIZE))" iflag=skip_bytes oflag=seek_bytes conv=fsync >/dev/null; then
+      return 1
+    fi
+  fi
+  return 0
+}
+
 program_mmcboot_partition() {
   local partname="$1"
   local part_offset="$2"
   local part_size="$3"
   local part_file="$4"
   local file_size=0
-  local bootpart="/dev/mmcblk0boot0"
 
   if [[ -z "$BOOTPART_SIZE" ]]; then
     echo "ERR: boot partition size not set" >&2
     return 1
-  fi
-  if [[ "$part_offset" -ge "$BOOTPART_SIZE" ]]; then
-    part_offset=$((part_offset - BOOTPART_SIZE))
-    bootpart="/dev/mmcblk0boot1"
   fi
   if [[ -n "$part_file" ]]; then
     file_size=$(stat -c "%s" "$part_file")
@@ -137,9 +158,9 @@ program_mmcboot_partition() {
       return 1
     fi
   fi
-  report_step "Writing $part_file (size=$file_size) to $partname on $bootpart (offset=$part_offset)"
+  report_step "Writing $part_file (size=$file_size) to $partname on sdmmc_boot (offset=$part_offset)"
   if [[ "$file_size" -ne 0 ]]; then
-    if ! dd if="$part_file" of="$bootpart" bs=4096 seek="$part_offset" oflag=seek_bytes conv=fsync >/dev/null; then
+    if ! write_mmcboot "$part_file" "$part_offset" "$file_size"; then
       return 1
     fi
     # Multiple copies of the BCT get installed at 16KiB boundaries
@@ -151,7 +172,7 @@ program_mmcboot_partition() {
       local i=1
       while [[ "$i" -lt "$copycount" ]]; do
         echo "Writing $part_file (size=$file_size) to BCT+$i (offset=$curr_offset)"
-        if ! dd if="$part_file" of="$bootpart" bs=4096 seek="$curr_offset" oflag=seek_bytes conv=fsync >/dev/null; then
+        if ! write_mmcboot "$part_file" "$curr_offset" "$file_size"; then
           return 1
         fi
         i=$((i + 1))
