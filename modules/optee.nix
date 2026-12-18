@@ -280,9 +280,9 @@ in
         }
         {
           assertion = !cfg.supplicant.earlyBoot.enable
-            || config.boot.initrd.systemd.enable;
+            || config.boot.initrd.enable;
           message = ''
-            supplicant.earlyBoot requires boot.initrd.systemd.enable = true.
+            supplicant.earlyBoot requires boot.initrd.enable = true.
             The current earlyBoot implementation for LUKS support requires
             systemd in the initrd.
           '';
