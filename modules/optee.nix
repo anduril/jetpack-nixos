@@ -248,16 +248,14 @@ in
     {
       assertions = [
         {
-          assertion = !cfg.ftpm.enable || l4tAtLeast "35.5";
+          assertion = cfg.ftpm.enable -> l4tAtLeast "35.5";
           message = ''
             hardware.nvidia-jetpack.firmware.optee.ftpm.enable requires
             l4t >= r35.5.0.
           '';
         }
         {
-          assertion = !cfg.ftpm.enable
-            || socType == "t234"
-            || socType == "t264";
+          assertion = cfg.ftpm.enable -> (socType == "t234" || socType == "t264");
           message = ''
             hardware.nvidia-jetpack.firmware.optee.ftpm.enable requires
             a t234 (Orin) or t264 (Thor) SoC.
@@ -265,31 +263,29 @@ in
           '';
         }
         {
-          assertion = !cfg.supplicant.earlyBoot.enable || cfg.ftpm.enable;
+          assertion = cfg.supplicant.earlyBoot.enable -> cfg.ftpm.enable;
           message = ''
             supplicant.earlyBoot requires ftpm.enable (the initrd
             services are only useful for fTPM-based LUKS unlock).
           '';
         }
         {
-          assertion = !cfg.ftpm.autoProvision || cfgFw.eksFile != null;
+          assertion = cfg.ftpm.autoProvision -> cfgFw.eksFile != null;
           message = ''
             hardware.nvidia-jetpack.firmware.optee.ftpm.autoProvision
             requires hardware.nvidia-jetpack.firmware.eksFile to be set.
           '';
         }
         {
-          assertion = !cfg.supplicant.earlyBoot.enable
-            || config.boot.initrd.systemd.enable;
+          assertion = cfg.supplicant.earlyBoot.enable -> config.boot.initrd.enable;
           message = ''
-            supplicant.earlyBoot requires boot.initrd.systemd.enable = true.
+            supplicant.earlyBoot requires boot.initrd.enable = true.
             The current earlyBoot implementation for LUKS support requires
             systemd in the initrd.
           '';
         }
         {
-          assertion = !cfg.supplicant.earlyBoot.enable
-            || config.fileSystems ? "/boot";
+          assertion = cfg.supplicant.earlyBoot.enable -> (config.fileSystems ? "/boot");
           message = ''
             supplicant.earlyBoot requires fileSystems."/boot" to be
             defined. The boot partition is mounted in the initrd for
