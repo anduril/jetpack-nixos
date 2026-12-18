@@ -30,6 +30,7 @@ let
       src = gitRepos.nvidia-oot;
       patches = [
         ./0001-Fix-conftest-use-with-gcc15.patch
+        ./0001-capture-isp-retry-ivc-notify-during-probe.patch
         ./0001-crypto-tegra-Disable-softirqs-before-finalizing-requ.patch
         ./0001-Lower-priority-of-tegra-se-crypto.patch
         # Some boards hit QSPI_DMA_TIMEOUT's flat 1s limit on large transfers.
