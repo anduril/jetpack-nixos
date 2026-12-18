@@ -1,0 +1,57 @@
+From: Steven Sloboda <ssloboda@anduril.com>
+Subject: [PATCH] Add --usb-instance to odmfuse.sh
+
+odmfuse.sh passed ${usb_instance} to odmfuse_init, but nothing in the
+script ever set it, so the target device could not be chosen. Add a
+--usb-instance <id> option and add --instance to the tegraflash.py
+arguments built by mkfuseargs and do_prepare_cmdargs, so that signing,
+reading and burning fuses all address the selected device. The ECID read
+and board version read already use usb_instance.
+---
+diff --git a/odmfuse.func b/odmfuse.func
+index b9492f3..f6494e7 100644
+--- a/odmfuse.func
++++ b/odmfuse.func
+@@ -546,6 +546,9 @@ mkfuseargs ()
+ 		mkarg bl	"${UEFIBL}"		__fuseargs;
+ 		mkarg cpubl	"${TBCFILE}"		__fuseargs;
+ 	fi;
++	if [ -n "${usb_instance}" ]; then
++		__fuseargs+=" --instance ${usb_instance} ";
++	fi;
+ 	# __fuseargs contains whitespaces, using \$ to let it expand when doing "eval"
+ 	eval "${out_fuseargs}=\${__fuseargs}";
+ }
+@@ -964,6 +967,9 @@ do_prepare_cmdargs ()
+ 	answer="--securedev --bins \"${SIGNEDBINSARGS}\" ";
+ 	answer+="--bl ${prefix}/${flashername} ${BCT} ${bctfilename} ${BCTARGS} ${SOSARGS} ";
+ 	answer+="--odmdata ${ODMDATA} --chip ${tid} ";
++	if [ -n "${usb_instance}" ]; then
++		answer+="--instance ${usb_instance} ";
++	fi;
+ 	eval "${out_ans}=\${answer}";
+ }
+ 
+diff --git a/odmfuse.sh b/odmfuse.sh
+index 6c9c378..28c64f3 100755
+--- a/odmfuse.sh
++++ b/odmfuse.sh
+@@ -277,6 +277,8 @@ Usage:
+     --read-fuses-only <output file>
+ 	                           Fuse values will be read and saved to the specified file. No fuses
+ 							   will be burned.
++    --usb-instance <id> ------ Specify the USB instance (bus-port, e.g. 1-2.3) of the target.
++                               Required to pick a device when several are in recovery mode.
+ EOF
+ }
+ 
+@@ -795,6 +797,7 @@ do
+ 	   debug_authentication) arm_debug_auth="${!OPTIND}"; OPTIND=$((OPTIND+1));;
+ 	   odm_id) odm_id="${!OPTIND}"; OPTIND=$((OPTIND+1));;
+ 	   read-fuses-only) read_fuses_only="${!OPTIND}"; OPTIND=$((OPTIND+1));;
++	   usb-instance) usb_instance="${!OPTIND}"; OPTIND=$((OPTIND+1));;
+ 	   *) usage; ;;
+ 	   esac;;
+ 	*) usage; ;;
+-- 
+2.34.1

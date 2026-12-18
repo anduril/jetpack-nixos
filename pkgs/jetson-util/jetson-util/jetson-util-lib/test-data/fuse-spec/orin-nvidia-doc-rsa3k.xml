@@ -1,0 +1,6 @@
+<!-- NVIDIA Jetson Linux Developer Guide r36.5, Secure Boot: "Example Orin Fuse Configuration File to Program an RSA-3K Key". Demonstration values from the documentation. -->
+<genericfuse MagicId="0x45535546" version="1.0.0">
+    <fuse name="PublicKeyHash" size="64" value="0x18e984f7d79f7a185039ec413ed2ff86227c8f0be639edde0cf23ab1f7910b759ede8fb0c20d02c68deb04a75226d632f9fe24c71dad4b302acdba13db658130"/>
+    <fuse name="BootSecurityInfo" size="4" value="0x1"/>
+    <fuse name="SecurityMode" size="4" value="0x1"/>
+</genericfuse>

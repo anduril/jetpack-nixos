@@ -159,6 +159,9 @@ makeScope final.newScope (self: {
   patchfv = self.callPackage ./pkgs/patchfv { };
   diffblocks = self.callPackage ./pkgs/diffblocks { };
 
+  # The per-closure wrapper lives in device-pkgs/default.nix as `jetson-util`.
+  jetson-util-unwrapped = self.callPackage ./pkgs/jetson-util { };
+
   samples = makeScope self.newScope (finalSamples: {
     callPackages = callPackagesWith (self // finalSamples);
     recurseForDerivations = true;
@@ -199,6 +202,8 @@ makeScope final.newScope (self: {
   genL4tJson = self.callPackage ./pkgs/containers/genL4tJson.nix { };
   containerDeps = self.callPackage ./pkgs/containers/deps.nix { };
   nvidia-ctk = warnOnInstantiate "nvidia-jetpack.nvidia-ctk has been removed, use pkgs.nvidia-container-toolkit" final.nvidia-container-toolkit;
+
+  mkBoardSpec = self.callPackage ./pkgs/board-spec.nix;
 
   # TODO(jared): deprecate this
   devicePkgsFromNixosConfig = config: config.system.build.jetsonDevicePkgs;

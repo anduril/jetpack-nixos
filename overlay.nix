@@ -15,6 +15,11 @@ in
       cudaDriverMajorMinorVersion = null;
 
       bspHash = "sha256-AsMg7RlVLT3jjQDWP+oiNVZloqVi3YTL9GuG6dnJviQ=";
+      bspPatches = [
+        ./pkgs/r35-bsp-read-fuses-only.patch
+        ./pkgs/r35-bsp-odmfuse-help-exit.patch
+        ./pkgs/r35-bsp-odmfuse-usb-instance.patch
+      ];
     }
     final
     prev;
@@ -31,6 +36,10 @@ in
       cudaDriverMajorMinorVersion = "540.5.0";
 
       bspHash = "sha256-dSMmJkxeFoJtMESnjlmuBhCUZ9N3BRQ7lOZkyRpHH0c=";
+      bspPatches = [
+        ./pkgs/r36-bsp-odmfuse-help-exit.patch
+        ./pkgs/r36-bsp-odmfuse-usb-instance.patch
+      ];
       # Fixes intermittent boot failures on Orin Nano/NX (PCIe init on power cycle/reboot)
       bspPostPatch =
         let

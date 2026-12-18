@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, options, pkgs, lib, ... }:
 
 # Convenience package that allows you to set options for the flash script using the NixOS module system.
 # You could do the overrides yourself if you'd prefer.
@@ -309,6 +309,17 @@ in
             };
           };
 
+          fuseBlobDefined = mkOption {
+            internal = true;
+            readOnly = true;
+            type = types.bool;
+            default = options.hardware.nvidia-jetpack.firmware.fskp.fuseBlob.isDefined;
+            description = ''
+              Whether firmware.fskp.fuseBlob has a definition. jetson-util is only given the fskp
+              fuse script when it does.
+            '';
+          };
+
           fuseArgs = mkOption {
             type = types.listOf types.str;
             default = [ ];
@@ -318,18 +329,18 @@ in
           };
 
           boardSpecFile = mkOption {
-            type = types.oneOf [ lib.types.path types.str ];
+            type = types.nullOr (types.oneOf [ lib.types.path types.str ]);
             default = (
-              if cfg.som == "orin-nano" then
-                "orinnano-board-spec.txt"
-              else if cfg.som == "orin-nx" then
-                "orinnx-board-spec.txt"
-              else
-                "${cfg.som}-board-spec.txt"
+              assert builtins.length cfg.firmware.variants == builtins.length cfg.firmware.boardSpecFiles;
+              if builtins.length cfg.firmware.boardSpecFiles == 1 then
+                builtins.head cfg.firmware.boardSpecFiles
+              else null
             );
             description = ''
               Path to the board-spec.txt file passed to `fskp_fuseburn.py` via `--board-spec`.
               Defaults can be found in the bsp repo at `tools/flashtools/fuseburn/*-board-spec.txt`.
+              Defaults to the single generated board-spec when there is exactly one firmware
+              variant; must be set explicitly otherwise.
             '';
           };
 
@@ -381,6 +392,17 @@ in
               };
             };
           }));
+        };
+        # Board spec files generated from firmware variants. For most normal usage, you shouldn't
+        # need to set this option.
+        boardSpecFiles = lib.mkOption {
+          internal = true;
+          readOnly = true;
+          type = types.listOf lib.types.path;
+          description = ''
+            Pre-generated board-spec files, parallel to firmware.variants.
+            Used as the default source for firmware.fskp.boardSpecFile.
+          '';
         };
       };
 
@@ -619,5 +641,18 @@ in
             ];
           }.${cfg.som}
         )) else lib.mkOptionDefault [ ];
+    hardware.nvidia-jetpack.firmware.boardSpecFiles = map
+      (
+        firmwareVariant: pkgs.nvidia-jetpack.mkBoardSpec {
+          name = lib.concatStringsSep "-" [
+            cfg.name
+            firmwareVariant.boardid
+            firmwareVariant.boardsku
+            firmwareVariant.fab
+          ];
+          inherit firmwareVariant;
+        }
+      )
+      cfg.firmware.variants;
   };
 }
