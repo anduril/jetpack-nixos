@@ -128,6 +128,8 @@ in
         Restart = "on-failure";
         RestartSec = "2s";
         RestartMode = "direct"; # Keep auto-restarts in activating state instead of transitioning to failed (temporarily)
+        # nvpmodel exits with 234 when the new mode needs a reboot and nothing confirms it. The new mode becomes active at the next boot.
+        SuccessExitStatus = [ 234 ];
         ExecStartPre = mkIf (cfg.configFile == null) (lib.getExe setupConf);
         ExecStart = "${pkgs.nvidia-jetpack.l4t-nvpmodel}/bin/nvpmodel -f /etc/nvpmodel.conf" + lib.optionalString (cfg.profileNumber != null) " -m ${builtins.toString cfg.profileNumber}";
       };
