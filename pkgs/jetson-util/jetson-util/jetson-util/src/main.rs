@@ -70,8 +70,22 @@ enum Command {
     /// Emits a hardware descriptor for the attached DUT.
     BoardSpec(BoardSpecArgs),
     /// Wraps odmfuse.sh with serial capture and validation.
+    ///
+    /// The script runs in its test mode unless --burn is given. To only prepare a fuse blob,
+    /// pass --noburn to the script and also pass --no-check-serial. That run burns no fuses, so
+    /// the serial validation cannot pass. The blob is a real one only with --burn, and the log
+    /// then says BURN although no fuse is burned. Also pass --no-check-fuses, or jetson-util
+    /// reads the board info first. One Jetson must still be in recovery mode, and --serial is
+    /// still required.
     Fuse(FuseArgs),
     /// Wraps fskp_fuseburn.py with serial capture and validation.
+    ///
+    /// The script runs in its test mode unless --burn is given. To only generate a fuse blob,
+    /// pass --fskp-blob-out or -g/--outdir to the script and also pass --no-check-serial. That
+    /// run burns no fuses, so the serial validation cannot pass. The blob is a real one only
+    /// with --burn, and the log then says BURN although no fuse is burned. Also pass
+    /// --no-check-fuses, or jetson-util reads the board info first. One Jetson must still be in
+    /// recovery mode, and --serial is still required.
     FskpFuse(FskpFuseArgs),
     /// Checks a fuse XML against the chip's fuse table and the device's current fuses.
     ValidateFuseXml(ValidateFuseXmlArgs),
@@ -129,6 +143,8 @@ struct FuseArgs {
     serial_log: Option<PathBuf>,
 
     /// Skip validating the serial output. The output is still captured and logged.
+    /// Required when the fuse script burns nothing: --noburn for fuse, and
+    /// --fskp-blob-out or -g/--outdir for fskp-fuse.
     #[arg(long)]
     no_check_serial: bool,
 
@@ -141,6 +157,12 @@ struct FuseArgs {
     /// Skip checking the fuse XML against the fuses of the device.
     #[arg(long)]
     no_check_fuses: bool,
+
+    /// Burn the fuses. Without this flag the fuse script runs in its test
+    /// mode and burns nothing. Do not pass the script's own mode flags
+    /// (--test, and for fskp-fuse also -b, --burnfuse and -t) after `--`.
+    #[arg(long)]
+    burn: bool,
 
     /// No-activity timeout in seconds for the serial log validator.
     /// Ignored if --no-check-serial is set.
@@ -368,7 +390,9 @@ struct FuseScript<'a> {
     device_options: fuse::DeviceOptions,
 }
 
-fn cmd_fuse(cfg: &config::Config, args: FuseArgs) -> anyhow::Result<ExitCode> {
+fn cmd_fuse(cfg: &config::Config, mut args: FuseArgs) -> anyhow::Result<ExitCode> {
+    let (mode, passthru) = fuse::odmfuse_mode_and_args(args.burn, args.passthru)?;
+    args.passthru = passthru;
     let script = FuseScript {
         path: &cfg.fuse_script,
         xml_flag: "-X",
@@ -376,24 +400,26 @@ fn cmd_fuse(cfg: &config::Config, args: FuseArgs) -> anyhow::Result<ExitCode> {
             config::FuseValidator::Fskp => fuse::ValidatorKind::Fskp,
             config::FuseValidator::Legacy => fuse::ValidatorKind::Legacy,
         },
-        mode: fuse::FuseMode::from_odmfuse_args(&args.passthru),
+        mode,
         device_options: fuse::DeviceOptions::Odmfuse,
     };
     run_fuse_script(cfg, &script, args, false)
 }
 
-fn cmd_fskp_fuse(cfg: &config::Config, args: FskpFuseArgs) -> anyhow::Result<ExitCode> {
+fn cmd_fskp_fuse(cfg: &config::Config, mut args: FskpFuseArgs) -> anyhow::Result<ExitCode> {
     let path = cfg
         .fskp_fuse_script
         .as_deref()
         .ok_or_else(|| {
             anyhow!("fskp_fuse_script is not configured on this closure (fskp is disabled or fskp.fuseBlob is not set)")
         })?;
+    let (mode, passthru) = fuse::fskp_mode_and_args(args.fuse.burn, args.fuse.passthru)?;
+    args.fuse.passthru = passthru;
     let script = FuseScript {
         path,
         xml_flag: "--fusefile",
         validator: fuse::ValidatorKind::Fskp,
-        mode: fuse::FuseMode::from_fskp_fuseburn_args(&args.fuse.passthru),
+        mode,
         device_options: fuse::DeviceOptions::Fskp,
     };
     run_fuse_script(cfg, &script, args.fuse, args.autodetect_boardspec)

@@ -80,6 +80,9 @@ const ODMFUSE_FLAG_SHORT_OPTIONS: &str = "hjp";
 const FSKP_BURN_LONG_FLAG: &str = "--burnfuse";
 const FSKP_BURN_LONG_FLAG_MIN_ABBREVIATION: usize = 4;
 const FSKP_BURN_SHORT_FLAG: char = 'b';
+const FSKP_TEST_LONG_FLAG: &str = "--test";
+const FSKP_TEST_LONG_FLAG_MIN_ABBREVIATION: usize = 3;
+const FSKP_TEST_SHORT_FLAG: char = 't';
 const FSKP_HELP_LONG_FLAG: &str = "--help";
 const FSKP_HELP_LONG_FLAG_MIN_ABBREVIATION: usize = 4;
 const FSKP_HELP_SHORT_FLAG: char = 'h';
@@ -90,28 +93,6 @@ const FSKP_CHIP_LONG_FLAG: &str = "--chip";
 const FSKP_CHIP_SHORT_FLAG: char = 'c';
 const FSKP_FUSEFILE_SHORT_FLAG: char = 'f';
 const FSKP_LONG_FLAG_MIN_ABBREVIATION: usize = 3;
-
-impl FuseMode {
-    pub fn from_odmfuse_args(args: &[String]) -> Self {
-        if arguments_before_terminator(args).any(is_odmfuse_help_argument) {
-            Self::Help
-        } else if arguments_before_terminator(args).any(|arg| arg == ODMFUSE_TEST_FLAG) {
-            Self::DryRun
-        } else {
-            Self::Burn
-        }
-    }
-
-    pub fn from_fskp_fuseburn_args(args: &[String]) -> Self {
-        if arguments_before_terminator(args).any(is_fskp_help_argument) {
-            Self::Help
-        } else if arguments_before_terminator(args).any(is_fskp_burn_argument) {
-            Self::Burn
-        } else {
-            Self::DryRun
-        }
-    }
-}
 
 /// The options through which a fuse script is told which device to use.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -171,6 +152,62 @@ impl DeviceOptions {
     }
 }
 
+/// Decides the mode of an `odmfuse.sh` run and returns the arguments to start it with. The
+/// script runs in its test mode, with `--test` put ahead of `passthru`, unless `burn` is true.
+/// Burning is the script's behaviour when it gets no `--test`, so `passthru` is then returned as
+/// it is. Fails when `passthru` already holds `--test`, since jetson-util would not know which
+/// mode the script runs in. Help is exempt: `passthru` is returned as it is, because the script
+/// only prints its usage.
+pub fn odmfuse_mode_and_args(
+    burn: bool,
+    passthru: Vec<String>,
+) -> Result<(FuseMode, Vec<String>), FuseError> {
+    if arguments_before_terminator(&passthru).any(is_odmfuse_help_argument) {
+        return Ok((FuseMode::Help, passthru));
+    }
+    if let Some(arg) = arguments_before_terminator(&passthru).find(|arg| *arg == ODMFUSE_TEST_FLAG)
+    {
+        return Err(FuseError::FuseScriptArgs(format!(
+            "jetson-util selects the mode, use --burn to burn and do not pass {arg} to the fuse script"
+        )));
+    }
+    if burn {
+        return Ok((FuseMode::Burn, passthru));
+    }
+    let mut forwarded = vec![ODMFUSE_TEST_FLAG.to_string()];
+    forwarded.extend(passthru);
+    Ok((FuseMode::DryRun, forwarded))
+}
+
+/// Decides the mode of an `fskp_fuseburn.py` run and returns the arguments to start it with.
+/// The script runs in its test mode, and with `--burnfuse` only when `burn` is true. The
+/// matching flag is put ahead of `passthru`. Fails when `passthru` already holds a mode flag,
+/// since jetson-util would not know which mode the script runs in. Help is exempt: `passthru`
+/// is returned as it is, because the script only prints its usage.
+pub fn fskp_mode_and_args(
+    burn: bool,
+    passthru: Vec<String>,
+) -> Result<(FuseMode, Vec<String>), FuseError> {
+    if arguments_before_terminator(&passthru).any(is_fskp_help_argument) {
+        return Ok((FuseMode::Help, passthru));
+    }
+    if let Some(arg) = arguments_before_terminator(&passthru)
+        .find(|arg| is_fskp_burn_argument(arg) || is_fskp_test_argument(arg))
+    {
+        return Err(FuseError::FuseScriptArgs(format!(
+            "jetson-util selects the mode, use --burn to burn and do not pass {arg} to the fuse script"
+        )));
+    }
+    let (mode, flag) = if burn {
+        (FuseMode::Burn, FSKP_BURN_LONG_FLAG)
+    } else {
+        (FuseMode::DryRun, FSKP_TEST_LONG_FLAG)
+    };
+    let mut forwarded = vec![flag.to_string()];
+    forwarded.extend(passthru);
+    Ok((mode, forwarded))
+}
+
 fn arguments_before_terminator(args: &[String]) -> impl Iterator<Item = &str> {
     args.iter()
         .map(String::as_str)
@@ -200,6 +237,16 @@ fn is_fskp_help_argument(arg: &str) -> bool {
     }
     arg.strip_prefix('-').is_some_and(|cluster| {
         cluster_has_flag(cluster, FSKP_HELP_SHORT_FLAG, FSKP_FLAG_SHORT_OPTIONS)
+    })
+}
+
+fn is_fskp_test_argument(arg: &str) -> bool {
+    if arg.starts_with("--") {
+        return arg.len() >= FSKP_TEST_LONG_FLAG_MIN_ABBREVIATION
+            && FSKP_TEST_LONG_FLAG.starts_with(arg);
+    }
+    arg.strip_prefix('-').is_some_and(|cluster| {
+        cluster_has_flag(cluster, FSKP_TEST_SHORT_FLAG, FSKP_FLAG_SHORT_OPTIONS)
     })
 }
 
@@ -1474,25 +1521,21 @@ mod tests {
 
     #[test]
     fn odmfuse_mode_is_help_for_the_help_spellings() {
-        for spelling in [&["--help"][..], &["-h"], &["-ph"], &["-X", "/x.xml", "-h"]] {
-            assert_eq!(
-                FuseMode::from_odmfuse_args(&args(spelling)),
-                FuseMode::Help,
-                "{spelling:?}"
-            );
+        for spelling in [
+            &["--help"][..],
+            &["-h"],
+            &["-ph"],
+            &["-X", "/x.xml", "-h"],
+            &["--test", "--help"],
+        ] {
+            for burn in [false, true] {
+                assert_eq!(
+                    odmfuse_mode_and_args(burn, args(spelling)).unwrap(),
+                    (FuseMode::Help, args(spelling)),
+                    "{spelling:?}"
+                );
+            }
         }
-    }
-
-    #[test]
-    fn odmfuse_help_wins_over_test_and_is_ignored_after_the_terminator() {
-        assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["--test", "--help"])),
-            FuseMode::Help
-        );
-        assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["-X", "/x.xml", "--", "--help"])),
-            FuseMode::Burn
-        );
     }
 
     #[test]
@@ -1503,10 +1546,11 @@ mod tests {
             &["-Xh"],
             &["-ch"],
             &["h"],
+            &["-X", "/x.xml", "--", "--help"],
         ] {
             assert_eq!(
-                FuseMode::from_odmfuse_args(&args(not_help)),
-                FuseMode::Burn,
+                odmfuse_mode_and_args(false, args(not_help)).unwrap().0,
+                FuseMode::DryRun,
                 "{not_help:?}"
             );
         }
@@ -1523,27 +1567,31 @@ mod tests {
             &["-bh"],
             &["-t", "-h"],
         ] {
-            assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(spelling)),
-                FuseMode::Help,
-                "{spelling:?}"
-            );
+            for burn in [false, true] {
+                assert_eq!(
+                    fskp_mode_and_args(burn, args(spelling)).unwrap(),
+                    (FuseMode::Help, args(spelling)),
+                    "{spelling:?}"
+                );
+            }
         }
     }
 
     #[test]
     fn fskp_help_is_not_confused_with_other_arguments() {
-        for not_help in [&["--h"][..], &["--hsm"], &["-Bh"], &["--helpx"], &["-t"]] {
+        for not_help in [
+            &["--h"][..],
+            &["--hsm"],
+            &["-Bh"],
+            &["--helpx"],
+            &["--", "--help"],
+        ] {
             assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(not_help)),
+                fskp_mode_and_args(false, args(not_help)).unwrap().0,
                 FuseMode::DryRun,
                 "{not_help:?}"
             );
         }
-        assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&["-b", "--", "--help"])),
-            FuseMode::Burn
-        );
     }
 
     fn validation(validator: ValidatorKind) -> Option<SerialValidation> {
@@ -1814,137 +1862,142 @@ mod tests {
     }
 
     #[test]
-    fn odmfuse_mode_is_dry_run_only_with_test_flag() {
+    fn odmfuse_runs_the_script_in_test_mode_unless_burn_is_given() {
+        let passthru = ["-X", "/x.xml", "board"];
         assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["--test", "-X", "/x.xml"])),
-            FuseMode::DryRun
+            odmfuse_mode_and_args(false, args(&passthru)).unwrap(),
+            (FuseMode::DryRun, args(&["--test", "-X", "/x.xml", "board"]))
         );
         assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["-X", "/x.xml"])),
-            FuseMode::Burn
-        );
-        assert_eq!(FuseMode::from_odmfuse_args(&[]), FuseMode::Burn);
-    }
-
-    #[test]
-    fn odmfuse_mode_requires_exact_test_flag() {
-        assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["--tes"])),
-            FuseMode::Burn
+            odmfuse_mode_and_args(true, args(&passthru)).unwrap(),
+            (FuseMode::Burn, args(&passthru))
         );
         assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["--testing"])),
-            FuseMode::Burn
+            odmfuse_mode_and_args(false, Vec::new()).unwrap(),
+            (FuseMode::DryRun, args(&["--test"]))
+        );
+        assert_eq!(
+            odmfuse_mode_and_args(true, Vec::new()).unwrap(),
+            (FuseMode::Burn, Vec::new())
         );
     }
 
     #[test]
-    fn odmfuse_mode_ignores_arguments_after_terminator() {
-        assert_eq!(
-            FuseMode::from_odmfuse_args(&args(&["-X", "/x.xml", "--", "--test"])),
-            FuseMode::Burn
-        );
+    fn odmfuse_rejects_the_test_flag_in_the_arguments() {
+        for burn in [false, true] {
+            assert!(
+                matches!(
+                    odmfuse_mode_and_args(burn, args(&["-X", "/x.xml", "--test"])),
+                    Err(FuseError::FuseScriptArgs(_))
+                ),
+                "burn={burn}"
+            );
+        }
     }
 
     #[test]
-    fn fskp_mode_defaults_to_dry_run() {
-        assert_eq!(FuseMode::from_fskp_fuseburn_args(&[]), FuseMode::DryRun);
-        assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&["--fusefile", "/x.xml"])),
-            FuseMode::DryRun
-        );
-        assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&["--skipconfirmation"])),
-            FuseMode::DryRun
-        );
+    fn odmfuse_accepts_only_the_exact_test_flag_before_the_terminator() {
+        for passthru in [
+            &["--tes"][..],
+            &["--testing"],
+            &["-X", "/x.xml", "--", "--test"],
+        ] {
+            assert!(
+                odmfuse_mode_and_args(true, args(passthru)).is_ok(),
+                "{passthru:?}"
+            );
+        }
     }
 
     #[test]
-    fn fskp_mode_is_dry_run_for_explicit_test_flags() {
-        for flag in ["-t", "--test"] {
-            assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(&[flag])),
+    fn fskp_runs_the_script_in_test_mode_unless_burn_is_given() {
+        let passthru = ["--skipconfirmation", "--fusefile", "/x.xml"];
+        assert_eq!(
+            fskp_mode_and_args(false, args(&passthru)).unwrap(),
+            (
                 FuseMode::DryRun,
-                "{flag}"
-            );
-        }
-    }
-
-    #[test]
-    fn fskp_mode_is_burn_for_burn_flag_spellings() {
-        for flag in ["-b", "--burnfuse", "--burn", "--bu"] {
-            assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(&[flag])),
+                args(&["--test", "--skipconfirmation", "--fusefile", "/x.xml"])
+            )
+        );
+        assert_eq!(
+            fskp_mode_and_args(true, args(&passthru)).unwrap(),
+            (
                 FuseMode::Burn,
-                "{flag}"
-            );
+                args(&["--burnfuse", "--skipconfirmation", "--fusefile", "/x.xml"])
+            )
+        );
+        assert_eq!(
+            fskp_mode_and_args(false, Vec::new()).unwrap(),
+            (FuseMode::DryRun, args(&["--test"]))
+        );
+    }
+
+    #[test]
+    fn fskp_rejects_every_spelling_of_a_mode_flag_in_the_arguments() {
+        for flag in [
+            "-b",
+            "--burnfuse",
+            "--burn",
+            "--bu",
+            "-sb",
+            "-bs",
+            "-ub",
+            "-sub",
+            "-t",
+            "--test",
+            "--tes",
+            "--te",
+            "--t",
+            "-st",
+            "-ts",
+        ] {
+            for burn in [false, true] {
+                assert!(
+                    matches!(
+                        fskp_mode_and_args(burn, args(&["--fusefile", "/x.xml", flag])),
+                        Err(FuseError::FuseScriptArgs(_))
+                    ),
+                    "{flag} burn={burn}"
+                );
+            }
         }
     }
 
     #[test]
-    fn fskp_mode_is_burn_for_burn_flag_inside_short_flag_cluster() {
-        for cluster in ["-sb", "-bs", "-ub", "-sub"] {
+    fn fskp_ignores_mode_letters_inside_option_values_and_other_options() {
+        for argument in [
+            "-Pbuild",
+            "-kb",
+            "-sPb",
+            "-s",
+            "-Ptest",
+            "-kt",
+            "--board",
+            "--board-spec",
+            "--b",
+            "--hsm",
+        ] {
             assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(&[cluster])),
-                FuseMode::Burn,
-                "{cluster}"
-            );
-        }
-    }
-
-    #[test]
-    fn fskp_mode_ignores_burn_letter_inside_option_values() {
-        for argument in ["-Pbuild", "-kb", "-sPb", "-s"] {
-            assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(&[argument])),
+                fskp_mode_and_args(false, args(&[argument, "/x"]))
+                    .unwrap()
+                    .0,
                 FuseMode::DryRun,
                 "{argument}"
             );
         }
         assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&["--fusefile", "b"])),
+            fskp_mode_and_args(false, args(&["--fusefile", "b"]))
+                .unwrap()
+                .0,
             FuseMode::DryRun
         );
     }
 
     #[test]
-    fn fskp_mode_does_not_confuse_board_options_with_burn() {
-        for argument in ["--board", "--board-spec", "--b"] {
-            assert_eq!(
-                FuseMode::from_fskp_fuseburn_args(&args(&[argument, "/x"])),
-                FuseMode::DryRun,
-                "{argument}"
-            );
-        }
-    }
-
-    #[test]
-    fn fskp_mode_ignores_arguments_after_terminator() {
+    fn fskp_ignores_mode_flags_after_the_terminator() {
         assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&["--", "-b"])),
-            FuseMode::DryRun
-        );
-    }
-
-    #[test]
-    fn fskp_mode_matches_the_hitl_and_burn_invocations() {
-        assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&[
-                "--test",
-                "--skipconfirmation",
-                "--fusefile",
-                "/x.xml"
-            ])),
-            FuseMode::DryRun
-        );
-        assert_eq!(
-            FuseMode::from_fskp_fuseburn_args(&args(&[
-                "--skipconfirmation",
-                "--burnfuse",
-                "--fusefile",
-                "/x.xml"
-            ])),
-            FuseMode::Burn
+            fskp_mode_and_args(false, args(&["--", "-b", "--test"])).unwrap(),
+            (FuseMode::DryRun, args(&["--test", "--", "-b", "--test"]))
         );
     }
 }
