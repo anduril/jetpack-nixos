@@ -22,3 +22,21 @@ diff -Naur bsp-5.1.5/flash.sh bsp-5.1.5-new/flash.sh
  fi;
  
  ##########################################################################
+
+diff --git a/bootloader/tegraflash_internal.py b/bootloader/tegraflash_internal.py
+--- a/bootloader/tegraflash_internal.py
++++ b/bootloader/tegraflash_internal.py
+@@ -3077,6 +3077,13 @@ def tegraflash_send_bootloader(sign_images = True):
+     bldtb = values['--bldtb']
+     if values['--tegraflash_v2']:
+         tegraflash_generate_blob(sign_images, 'blob.bin')
++        blob_bytes = os.path.getsize('blob.bin')
++        limit_bytes = 128 * 1024 * 1024
++        if blob_bytes >= limit_bytes:
++            raise tegraflash_exception(
++                f'RCM blob is {blob_bytes} bytes; it must be smaller than '
++                f'{limit_bytes} bytes (128 MiB).'
++            )
+     elif int(values['--chip'], 0) == 0x21 and int(values['--chip_major'], 0) == 0 and sign_images:
+         binaries = tegraflash_t210_sign_bootloader_binaries()
+         bl = binaries['bl']
