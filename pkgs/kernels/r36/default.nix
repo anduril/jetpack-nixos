@@ -75,6 +75,7 @@ buildLinux (args // {
     NFT_COUNTER = module;
     NF_CONNTRACK_MARK = yes;
     NFT_CT = module;
+    NFT_LIMIT = module;
     NFT_FIB_INET = module;
     NFT_FIB_IPV4 = module;
     NFT_FIB_IPV6 = module;
