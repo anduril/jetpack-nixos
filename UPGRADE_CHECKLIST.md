@@ -6,6 +6,7 @@
     - [ ] Grep for "sha256 = ", see if there is anything else not covered
 - [ ] Update the kernel version in `pkgs/kernels/r${l4tMajorVersion}/default.nix` if it chaged.
 - [ ] Run `debs-update.py` and `gitrepos-update.py` under `sourceinfo` to generate new sourceinfo json files
+- [ ] Run `kernel-vulns-update.py r${l4tMajorMinorPatchVersion}` under `sourceinfo` to regenerate kernel VEX metadata
 - [ ] Compare files from `unpackedDebs` before and after
 - [ ] Grep for NvOsLibraryLoad in libraries from debs to see if any new packages not already handled in l4t use the function
 - [ ] Ensure the soc variants in `modules/flash-script.nix` match those in `jetson_board_spec.cfg` from BSP
